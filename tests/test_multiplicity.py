@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -78,7 +77,7 @@ def funnel() -> dict[str, Any]:
 
 def test_funnel_kills_false_and_keeps_true(funnel: dict[str, Any]) -> None:
     null = funnel["null_pass_mean"]
-    assert all(a >= b for a, b in pairwise(null))
+    assert null[1] < null[0] / 5  # BH cuts the null passes at least fivefold
     assert funnel["null_pass_final_mean"] < 0.5
     assert abs(funnel["null_pass_raw_mean"] - 490 * 0.05) <= 5
     assert funnel["planted_kept_final_mean"] >= 5

@@ -31,6 +31,11 @@ def test_matched_hand_case() -> None:
     assert price_matched_control(DATES, ASKS, ENTRIES).tolist() == [2, 3]
 
 
+def test_matched_control_is_never_another_entry() -> None:
+    got = price_matched_control([1, 1, 1], [0.30, 0.31, 0.50], np.array([0, 1], dtype=np.intp))
+    assert got.tolist() == [2, 2]
+
+
 def test_matched_entry_alone_on_its_date_has_no_control() -> None:
     got = price_matched_control([1, 1, 2], [0.2, 0.5, 0.4], np.array([0, 2], dtype=np.intp))
     assert got.tolist() == [1, -1]
@@ -77,6 +82,9 @@ def test_controls_locate_edge() -> None:
     res = demo.run(CompanionSettings())
     forecast, price = res["forecast_edge"], res["price_edge"]
     assert forecast["diff_matched_ci"][0] > 0.0
+    assert forecast["diff_matched_expected"] > 0.05
+    lo, hi = forecast["diff_matched_ci"]
+    assert lo <= forecast["diff_matched_expected"] <= hi
     assert forecast["favourite_expected_gap"] < 0.0
     assert price["favourite_gap_ci"][0] > 0.0
     for r in (forecast, price):

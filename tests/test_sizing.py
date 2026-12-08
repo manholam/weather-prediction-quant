@@ -64,3 +64,7 @@ def test_lower_bound_sizing_is_conservative() -> None:
     assert lo <= res["s_star_true"] <= hi
     assert res["s0_true"] is not None
     assert res["s0"] is not None
+    assert res["s_star_true"] > 0.0
+    assert res["s_lb"] > 0.0
+    assert res["lb_at_s_lb"] > 0.0
+    assert res["s0_true"] > res["s_star_true"]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from scipy.integrate import quad
 from scipy.special import expit
 from scipy.stats import norm
@@ -39,7 +40,7 @@ def test_market_is_calibrated_given_its_information() -> None:
     idx = np.clip(np.searchsorted(edges, p.market_p, side="right") - 1, 0, 9)
     for b in range(10):
         sel = idx == b
-        assert abs(p.outcome[sel].mean() - p.market_p[sel].mean()) < 0.03
+        assert abs(p.true_p[sel].mean() - p.market_p[sel].mean()) < 0.01
 
 
 def test_efficient_market_true_equals_fair() -> None:
@@ -76,6 +77,8 @@ def test_walk_ladder_hand_case() -> None:
     assert walk_ladder(LADDER, 50, 0.0) == (100.0, 50.0)
     assert walk_ladder(LADDER, 80, 0.0) == (150.0, 80.0)
     assert walk_ladder(LADDER, 180, 0.0) == (300.0, 180.0)
+    assert walk_ladder(LADDER, 51, 0.02) == pytest.approx((100.0, 51.0))
+    assert walk_ladder(LADDER, 500, 0.02) == pytest.approx((300.0, 183.6))
 
 
 def test_stake_beyond_ladder_buys_whole_book() -> None:
@@ -88,3 +91,6 @@ def test_select_entries_rule() -> None:
     assert list(select_entries(mp, ask, 0.02)) == [0, 1]
     elig = np.array([True, False, True])
     assert list(select_entries(mp, ask, 0.02, eligible=elig)) == [0]
+    # The fee alone decides this leg: edge 0.025 with it, 0.035 without.
+    assert list(select_entries(np.array([0.535]), np.array([0.5]), 0.02)) == []
+    assert list(select_entries(np.array([0.535]), np.array([0.5]), 0.0)) == [0]
