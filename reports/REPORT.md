@@ -504,6 +504,74 @@ sample can fall below it.
 
 ![Realised, lower and expected total PnL against the stake per entry](figures/sizing.png)
 
+### 6.6 Stale quotes: cap the book age before the rule selects
+
+**Method.** The rule enters a leg when model probability minus the all-in price $a(1 + 0.02)$
+exceeds 0.03. The *capped* run first removes every leg whose book is more than 30
+minutes old at the decision and applies the rule to the rest; the *uncapped* run applies it to all
+legs. This rule judges each leg on its own, so filtering before or after selection would give the same
+entries here; for a rule that ranks legs against each other, an old quote can displace a fresh one
+unless it is removed first. The gap of a set of entries is the mean of $y - a(1 + 0.02)$.
+The uncapped entries are scored twice, at the quoted ask $a$ and at the ask $a'$ that a fresh book
+shows (as if each were filled there, whether or not the rule would still take it). The difference of
+the two is the *phantom* part, the mean of $(a' - a)(1 + 0.02)$ over the entries, which
+uses no outcomes.
+
+**Planted truth.** The panel has 400 dates of 6 legs, and the model sees
+information with logit standard deviation 0.6 that the market lacks. Each book is stale
+with probability 0.2: it was quoted when the market's logit differed from its current value
+by a normal draw with standard deviation 1.2. Here 495 of 2,400 legs
+are stale. The reference is the same panel (same probabilities, model views and outcomes) with no
+stale books. Book age separates the two kinds exactly in this panel: the oldest book the cap keeps is
+4.0 minutes old and the youngest it drops 180.1. With real books age
+is only a sign of staleness, and this demo says nothing about where to put the cap.
+
+**Result**, with 95% percentile intervals from 500 date-clustered bootstrap
+replicates, not adjusted for the number of comparisons. The expected gap is the mean of the true
+probability $\pi$ minus the price and fee over the same entries.
+
+| Entry set | Entries | Dates | Hit rate | Price plus fee | Gap | 95% interval | Expected gap |
+|---|---|---|---|---|---|---|---|
+| uncapped, at the quoted ask | 835 | 362 | 0.582 | 0.480 | 0.1022 | 0.0741 to 0.1336 | 0.1153 |
+| capped, at the quoted ask | 631 | 324 | 0.597 | 0.530 | 0.0675 | 0.0306 to 0.1040 | 0.0861 |
+| uncapped, at the fresh ask | 835 | 362 | 0.582 | 0.524 | 0.0582 | 0.0297 to 0.0903 | 0.0713 |
+| reference: no stale books | 790 | 354 | 0.599 | 0.527 | 0.0716 | 0.0417 to 0.1040 | 0.0866 |
+
+At quoted prices the uncapped gap is 0.1022, of which 0.0440 is phantom: at fresh
+prices the same entries show 0.0582. The interval for that executable gap
+lies above zero. The capped gap is 0.0675 with phantom
+0, and its interval lies above zero. The capped gap is lower than the uncapped one, but the two are not comparable as profit: the uncapped figure is scored at quoted prices and contains the phantom. The expected capped gap,
+0.0861, lies inside the capped interval; realised minus expected is the mean of
+$y - \pi$ over those entries.
+
+**Where the phantom comes from.** The rule entered 41.2% of the stale legs and
+33.1% of the fresh ones, so stale books are 20.6% of all legs and
+24.4% of the uncapped entries (204 of 835). Over all
+stale legs, the fresh price plus fee exceeds the quoted one by 0.0126 per contract on average;
+over the stale legs the rule entered, by 0.1800. The current and the old market logit are
+both distributed symmetrically about zero, so in this generator the all-leg average has expectation
+zero up to tick rounding and the price limits. The difference between the two averages comes from selection: the rule enters where the quoted price looks low against the model.
+
+| Uncapped entries | Entries | Hit rate | Mean true probability | Quoted ask plus fee | Fresh ask plus fee |
+|---|---|---|---|---|---|
+| stale books | 204 | 0.534 | 0.530 | 0.325 | 0.505 |
+| fresh books | 631 | 0.597 | 0.616 | 0.530 | 0.530 |
+
+The stale entries hit less often than the fresh ones, and their mean true probability is lower too. For the stale entries the mean of $y - \pi$ is 0.0039, with interval -0.0564 to
+0.0732, which includes zero. The rule does not see outcomes,
+so this mean has expectation zero: an old quote changes what a fill appears to cost, not the leg's
+chance of winning.
+
+**What the cap gives up.** The capped entries are exactly the reference's entries on legs whose book
+is fresh here: 631 of its 790, so 159 are lost with the old books.
+The stale entries of the uncapped run have an expected gap of 0.0255 per contract
+at the fresh price. So in expectation, at one contract per entry, the capped run earns less in total than the uncapped run filled at fresh prices. What the cap delivers here is a score at quoted prices with no phantom in it, not more profit.
+
+![Gap per contract with and without the cap, and the book ages](figures/stale.png)
+
+The diamonds are expected gaps under the planted probabilities; the grey bar is the expected capped
+gap, which uses no outcomes and is drawn without an interval.
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

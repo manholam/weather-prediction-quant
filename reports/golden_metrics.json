@@ -370,6 +370,36 @@
    "value": 35.0,
    "atol": 15.0,
    "rtol": 0.0
+  },
+  "companion.stale.gap_uncapped": {
+   "value": 0.102196,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.stale.gap_capped": {
+   "value": 0.067501,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.stale.gap_executable": {
+   "value": 0.058208,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.stale.gap_oracle": {
+   "value": 0.086106,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.stale.phantom_uncapped": {
+   "value": 0.043988,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.stale.n_stale_selected": {
+   "value": 204.0,
+   "atol": 5.0,
+   "rtol": 0.0
   }
  }
 }

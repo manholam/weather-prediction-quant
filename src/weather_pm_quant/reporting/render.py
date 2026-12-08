@@ -128,6 +128,7 @@ def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> d
     out.update(_edge_identity_values(comp["edge_identity"]))
     out.update(_control_values(comp["control"]))
     out.update(_sizing_values(comp["sizing"]))
+    out.update(_stale_values(comp["stale"]))
     return out
 
 
@@ -404,6 +405,125 @@ def _sizing_values(res: dict[str, Any]) -> dict[str, str]:
         f"| {res['lb_curve'][at]:,.0f} | {res['expected_at_s_star_true']:,.0f} |"
     )
     out["sz_table"] = "\n".join(rows)
+    return out
+
+
+def _stale_values(res: dict[str, Any]) -> dict[str, str]:
+    """Placeholders of the stale-quote cap demo (section 6.6)."""
+    ref = res["reference"]
+    n_stale, n_fresh = res["n_stale_legs"], res["n_legs"] - res["n_stale_legs"]
+    out = {
+        "st_days": f"{res['n_days']:,}",
+        "st_cells": f"{res['cells_per_day']}",
+        "st_info_sd": f"{res['info_sd']:g}",
+        "st_fraction": f"{res['stale_fraction']:g}",
+        "st_drift_sd": f"{res['stale_drift_sd']:g}",
+        "st_cap": f"{res['max_age_min']:g}",
+        "st_min_edge": f"{res['min_edge']:g}",
+        "st_fee_rate": f"{res['fee_rate']:g}",
+        "st_boot": f"{res['n_boot']:,}",
+        "st_ci_level": f"{100 * res['ci_level']:g}",
+        "st_legs": f"{res['n_legs']:,}",
+        "st_stale_legs": f"{n_stale:,}",
+        "st_oldest_kept": f"{res['oldest_kept_min']:.1f}",
+        "st_youngest_dropped": f"{res['youngest_dropped_min']:.1f}",
+        "st_uncapped_n": f"{res['n_uncapped']:,}",
+        "st_capped_n": f"{res['n_capped']:,}",
+        "st_ref_n": f"{ref['n_uncapped']:,}",
+        "st_forgone": f"{ref['n_uncapped'] - res['n_capped']:,}",
+        "st_gap_uncapped": f"{res['gap_uncapped']:.4f}",
+        "st_gap_capped": f"{res['gap_capped']:.4f}",
+        "st_gap_executable": f"{res['gap_executable']:.4f}",
+        "st_gap_oracle": f"{res['gap_oracle']:.4f}",
+        "st_phantom": f"{res['phantom_uncapped']:.4f}",
+        "st_phantom_capped": f"{res['phantom_capped']:g}",
+        "st_executable_zero": _zero_position(res["gap_executable_ci"]),
+        "st_capped_zero": _zero_position(res["gap_capped_ci"]),
+        "st_oracle_position": _interval_position(res["gap_oracle"], res["gap_capped_ci"]),
+        "st_n_stale_selected": f"{res['n_stale_selected']:,}",
+        "st_rate_stale": f"{100 * res['n_stale_selected'] / n_stale:.1f}",
+        "st_rate_fresh": f"{100 * res['n_fresh_selected'] / n_fresh:.1f}",
+        "st_share_legs": f"{100 * n_stale / res['n_legs']:.1f}",
+        "st_share_entries": f"{100 * res['n_stale_selected'] / res['n_uncapped']:.1f}",
+        "st_move_all": f"{res['stale_move_all_legs']:.4f}",
+        "st_move_selected": f"{res['stale_move']:.4f}",
+        "st_residual": f"{res['stale_residual']:.4f}",
+        "st_residual_lo": f"{res['stale_residual_ci'][0]:.4f}",
+        "st_residual_hi": f"{res['stale_residual_ci'][1]:.4f}",
+        "st_residual_zero": _zero_position(res["stale_residual_ci"]),
+    }
+    out["st_oracle_note"] = (
+        ""
+        if out["st_oracle_position"] == "lies inside"
+        else " That difference has expectation zero, so this is a sampling miss of the interval."
+    )
+    out["st_residual_note"] = (
+        ""
+        if out["st_residual_zero"] == "includes zero"
+        else " Its expectation is zero, so this is a sampling miss of the interval."
+    )
+    out["st_executable_note"] = (
+        " An interval that includes zero does not show that the expected gap is zero."
+        if out["st_executable_zero"] == "includes zero"
+        else ""
+    )
+    out["st_selection_note"] = (
+        "The difference between the two averages comes from selection: the rule enters where the "
+        "quoted price looks low against the model."
+        if res["stale_move"] > res["stale_move_all_legs"]
+        else ""
+    )
+    out["st_lower_note"] = (
+        "The capped gap is lower than the uncapped one, but the two are not comparable as profit: "
+        "the uncapped figure is scored at quoted prices and contains the phantom."
+        if res["gap_capped"] < res["gap_uncapped"]
+        else ""
+    )
+    left = res["stale_true_p"] - res["stale_break_even_fresh"]
+    out["st_stale_expected_fresh"] = f"{left:.4f}"
+    out["st_cost_note"] = (
+        "So in expectation, at one contract per entry, the capped run earns less in total than "
+        "the uncapped run filled at fresh prices. What the cap delivers here is a score at quoted "
+        "prices with no phantom in it, not more profit."
+        if left > 0.0
+        else ""
+    )
+    out["st_hit_note"] = (
+        "The stale entries hit less often than the fresh ones, and their mean true probability is "
+        "lower too."
+        if res["stale_hit"] < res["fresh_hit"] and res["stale_true_p"] < res["fresh_true_p"]
+        else ""
+    )
+    sets = [
+        "| Entry set | Entries | Dates | Hit rate | Price plus fee | Gap "
+        f"| {out['st_ci_level']}% interval | Expected gap |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r, key, label in (
+        (res, "uncapped", "uncapped, at the quoted ask"),
+        (res, "capped", "capped, at the quoted ask"),
+        (res, "executable", "uncapped, at the fresh ask"),
+        (ref, "uncapped", "reference: no stale books"),
+    ):
+        lo, hi = r[f"gap_{key}_ci"]
+        sets.append(
+            f"| {label} | {r[f'n_{key}']:,} | {r[f'n_dates_{key}']:,} | {r[f'hit_{key}']:.3f} "
+            f"| {r[f'break_even_{key}']:.3f} | {r[f'gap_{key}']:.4f} | {lo:.4f} to {hi:.4f} "
+            f"| {r[f'expected_{key}']:.4f} |"
+        )
+    out["st_set_table"] = "\n".join(sets)
+    groups = [
+        "| Uncapped entries | Entries | Hit rate | Mean true probability "
+        "| Quoted ask plus fee | Fresh ask plus fee |",
+        "|---|---|---|---|---|---|",
+    ]
+    for key, label in (("stale", "stale books"), ("fresh", "fresh books")):
+        groups.append(
+            f"| {label} | {res[f'n_{key}_selected']:,} | {res[f'{key}_hit']:.3f} "
+            f"| {res[f'{key}_true_p']:.3f} | {res[f'{key}_break_even']:.3f} "
+            f"| {res[f'{key}_break_even_fresh']:.3f} |"
+        )
+    out["st_group_table"] = "\n".join(groups)
     return out
 
 

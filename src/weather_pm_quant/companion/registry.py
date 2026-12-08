@@ -13,6 +13,7 @@ from weather_pm_quant.companion import (
     market_skill,
     multiplicity,
     sizing,
+    stale,
 )
 
 
@@ -59,4 +60,5 @@ DEMOS: list[Demo] = [
     Demo("edge_identity", edge_identity.run, edge_identity.plot, "edge_identity.png"),
     Demo("control", control.run, control.plot, "control.png"),
     Demo("sizing", sizing.run, sizing.plot, "sizing.png"),
+    Demo("stale", stale.run, stale.plot, "stale.png"),
 ]

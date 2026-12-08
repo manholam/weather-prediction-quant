@@ -150,6 +150,13 @@ def specs() -> list[MetricSpec]:
             out.append(MetricSpec(name, "companion", ("control", scenario, key), 0.01))
     for key, atol in (("s_star", 15.0), ("s_star_true", 5.0), ("s0_true", 5.0), ("s_lb", 15.0)):
         out.append(MetricSpec(f"companion.sizing.{key}", "companion", ("sizing", key), atol))
+    for key in ("gap_uncapped", "gap_capped", "gap_executable", "gap_oracle", "phantom_uncapped"):
+        out.append(MetricSpec(f"companion.stale.{key}", "companion", ("stale", key), 0.01))
+    out.append(
+        MetricSpec(
+            "companion.stale.n_stale_selected", "companion", ("stale", "n_stale_selected"), 5.0
+        )
+    )
     return out
 
 

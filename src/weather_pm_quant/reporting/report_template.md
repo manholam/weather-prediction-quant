@@ -472,6 +472,66 @@ sample can fall below it.
 
 ![Realised, lower and expected total PnL against the stake per entry](figures/sizing.png)
 
+### 6.6 Stale quotes: cap the book age before the rule selects
+
+**Method.** The rule enters a leg when model probability minus the all-in price $a(1 + <<st_fee_rate>>)$
+exceeds <<st_min_edge>>. The *capped* run first removes every leg whose book is more than <<st_cap>>
+minutes old at the decision and applies the rule to the rest; the *uncapped* run applies it to all
+legs. This rule judges each leg on its own, so filtering before or after selection would give the same
+entries here; for a rule that ranks legs against each other, an old quote can displace a fresh one
+unless it is removed first. The gap of a set of entries is the mean of $y - a(1 + <<st_fee_rate>>)$.
+The uncapped entries are scored twice, at the quoted ask $a$ and at the ask $a'$ that a fresh book
+shows (as if each were filled there, whether or not the rule would still take it). The difference of
+the two is the *phantom* part, the mean of $(a' - a)(1 + <<st_fee_rate>>)$ over the entries, which
+uses no outcomes.
+
+**Planted truth.** The panel has <<st_days>> dates of <<st_cells>> legs, and the model sees
+information with logit standard deviation <<st_info_sd>> that the market lacks. Each book is stale
+with probability <<st_fraction>>: it was quoted when the market's logit differed from its current value
+by a normal draw with standard deviation <<st_drift_sd>>. Here <<st_stale_legs>> of <<st_legs>> legs
+are stale. The reference is the same panel (same probabilities, model views and outcomes) with no
+stale books. Book age separates the two kinds exactly in this panel: the oldest book the cap keeps is
+<<st_oldest_kept>> minutes old and the youngest it drops <<st_youngest_dropped>>. With real books age
+is only a sign of staleness, and this demo says nothing about where to put the cap.
+
+**Result**, with <<st_ci_level>>% percentile intervals from <<st_boot>> date-clustered bootstrap
+replicates, not adjusted for the number of comparisons. The expected gap is the mean of the true
+probability $\pi$ minus the price and fee over the same entries.
+
+<<st_set_table>>
+
+At quoted prices the uncapped gap is <<st_gap_uncapped>>, of which <<st_phantom>> is phantom: at fresh
+prices the same entries show <<st_gap_executable>>. The interval for that executable gap
+<<st_executable_zero>>.<<st_executable_note>> The capped gap is <<st_gap_capped>> with phantom
+<<st_phantom_capped>>, and its interval <<st_capped_zero>>. <<st_lower_note>> The expected capped gap,
+<<st_gap_oracle>>, <<st_oracle_position>> the capped interval; realised minus expected is the mean of
+$y - \pi$ over those entries.<<st_oracle_note>>
+
+**Where the phantom comes from.** The rule entered <<st_rate_stale>>% of the stale legs and
+<<st_rate_fresh>>% of the fresh ones, so stale books are <<st_share_legs>>% of all legs and
+<<st_share_entries>>% of the uncapped entries (<<st_n_stale_selected>> of <<st_uncapped_n>>). Over all
+stale legs, the fresh price plus fee exceeds the quoted one by <<st_move_all>> per contract on average;
+over the stale legs the rule entered, by <<st_move_selected>>. The current and the old market logit are
+both distributed symmetrically about zero, so in this generator the all-leg average has expectation
+zero up to tick rounding and the price limits. <<st_selection_note>>
+
+<<st_group_table>>
+
+<<st_hit_note>> For the stale entries the mean of $y - \pi$ is <<st_residual>>, with interval <<st_residual_lo>> to
+<<st_residual_hi>>, which <<st_residual_zero>>.<<st_residual_note>> The rule does not see outcomes,
+so this mean has expectation zero: an old quote changes what a fill appears to cost, not the leg's
+chance of winning.
+
+**What the cap gives up.** The capped entries are exactly the reference's entries on legs whose book
+is fresh here: <<st_capped_n>> of its <<st_ref_n>>, so <<st_forgone>> are lost with the old books.
+The stale entries of the uncapped run have an expected gap of <<st_stale_expected_fresh>> per contract
+at the fresh price. <<st_cost_note>>
+
+![Gap per contract with and without the cap, and the book ages](figures/stale.png)
+
+The diamonds are expected gaps under the planted probabilities; the grey bar is the expected capped
+gap, which uses no outcomes and is drawn without an interval.
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential
