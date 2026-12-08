@@ -101,5 +101,7 @@ def stale_study(
             ci,
         )
         out.update({f"{name}_{field}": v for field, v in zip(fields, values, strict=True)})
-    out["stale_move_all_legs"] = float(move[~fresh].mean()) if (~fresh).any() else None
+    old = np.flatnonzero(~fresh)
+    mean_ci = boot(old, move)[:2] if old.size else (None, None)
+    out["stale_move_all_legs"], out["stale_move_all_legs_ci"] = mean_ci
     return out

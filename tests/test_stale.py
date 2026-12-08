@@ -42,6 +42,9 @@ def test_cap_is_applied_before_selection(monkeypatch: pytest.MonkeyPatch) -> Non
     capped = res["entries_capped"]
     assert capped.size > 0
     assert (panel.book_age_min[capped] <= 30.0).all()
+    # A per-leg threshold gives the same set when the cap is applied afterwards.
+    uncapped = res["entries_uncapped"]
+    assert np.array_equal(capped, uncapped[panel.book_age_min[uncapped] <= 30.0])
 
 
 def test_capped_entries_are_the_reference_entries_on_fresh_books() -> None:
@@ -63,6 +66,11 @@ def test_executable_gap_is_the_book_gap_less_the_phantom() -> None:
     expected = np.mean(panel.outcome[idx] - panel.fresh_ask[idx] * (1.0 + rate))
     assert res["gap_executable"] == pytest.approx(expected)
     assert res["gap_uncapped"] - res["gap_executable"] == pytest.approx(res["phantom_uncapped"])
+    assert res["expected_uncapped"] - res["expected_executable"] == pytest.approx(
+        res["phantom_uncapped"]
+    )
+    lo, hi = res["stale_move_all_legs_ci"]
+    assert lo <= res["stale_move_all_legs"] <= hi
 
 
 def test_phantom_edge_removed_by_cap() -> None:

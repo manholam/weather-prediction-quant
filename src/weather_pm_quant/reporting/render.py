@@ -447,6 +447,9 @@ def _stale_values(res: dict[str, Any]) -> dict[str, str]:
         "st_share_entries": f"{100 * res['n_stale_selected'] / res['n_uncapped']:.1f}",
         "st_move_all": f"{res['stale_move_all_legs']:.4f}",
         "st_move_selected": f"{res['stale_move']:.4f}",
+        "st_move_all_lo": f"{res['stale_move_all_legs_ci'][0]:.4f}",
+        "st_move_all_hi": f"{res['stale_move_all_legs_ci'][1]:.4f}",
+        "st_move_all_zero": _zero_position(res["stale_move_all_legs_ci"]),
         "st_residual": f"{res['stale_residual']:.4f}",
         "st_residual_lo": f"{res['stale_residual_ci'][0]:.4f}",
         "st_residual_hi": f"{res['stale_residual_ci'][1]:.4f}",
@@ -466,6 +469,11 @@ def _stale_values(res: dict[str, Any]) -> dict[str, str]:
         " An interval that includes zero does not show that the expected gap is zero."
         if out["st_executable_zero"] == "includes zero"
         else ""
+    )
+    out["st_move_all_note"] = (
+        ""
+        if out["st_move_all_zero"] == "includes zero"
+        else " The interval for this sample nevertheless excludes zero."
     )
     out["st_selection_note"] = (
         "The difference between the two averages comes from selection: the rule enters where the "

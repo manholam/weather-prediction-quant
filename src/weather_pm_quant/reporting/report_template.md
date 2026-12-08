@@ -500,6 +500,10 @@ probability $\pi$ minus the price and fee over the same entries.
 
 <<st_set_table>>
 
+The expected gap in the first row is computed at the quoted ask too, so it contains the same phantom
+as the realised figure and is not an edge that could be collected; compare it with the third row,
+which has the same entries at fresh prices.
+
 At quoted prices the uncapped gap is <<st_gap_uncapped>>, of which <<st_phantom>> is phantom: at fresh
 prices the same entries show <<st_gap_executable>>. The interval for that executable gap
 <<st_executable_zero>>.<<st_executable_note>> The capped gap is <<st_gap_capped>> with phantom
@@ -510,10 +514,11 @@ $y - \pi$ over those entries.<<st_oracle_note>>
 **Where the phantom comes from.** The rule entered <<st_rate_stale>>% of the stale legs and
 <<st_rate_fresh>>% of the fresh ones, so stale books are <<st_share_legs>>% of all legs and
 <<st_share_entries>>% of the uncapped entries (<<st_n_stale_selected>> of <<st_uncapped_n>>). Over all
-stale legs, the fresh price plus fee exceeds the quoted one by <<st_move_all>> per contract on average;
+stale legs, the fresh price plus fee exceeds the quoted one by <<st_move_all>> per contract on average
+(<<st_ci_level>>% interval <<st_move_all_lo>> to <<st_move_all_hi>>, which <<st_move_all_zero>>);
 over the stale legs the rule entered, by <<st_move_selected>>. The current and the old market logit are
 both distributed symmetrically about zero, so in this generator the all-leg average has expectation
-zero up to tick rounding and the price limits. <<st_selection_note>>
+zero up to tick rounding and the price limits.<<st_move_all_note>> <<st_selection_note>>
 
 <<st_group_table>>
 

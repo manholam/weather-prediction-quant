@@ -537,6 +537,10 @@ probability $\pi$ minus the price and fee over the same entries.
 | uncapped, at the fresh ask | 835 | 362 | 0.582 | 0.524 | 0.0582 | 0.0297 to 0.0903 | 0.0713 |
 | reference: no stale books | 790 | 354 | 0.599 | 0.527 | 0.0716 | 0.0417 to 0.1040 | 0.0866 |
 
+The expected gap in the first row is computed at the quoted ask too, so it contains the same phantom
+as the realised figure and is not an edge that could be collected; compare it with the third row,
+which has the same entries at fresh prices.
+
 At quoted prices the uncapped gap is 0.1022, of which 0.0440 is phantom: at fresh
 prices the same entries show 0.0582. The interval for that executable gap
 lies above zero. The capped gap is 0.0675 with phantom
@@ -547,7 +551,8 @@ $y - \pi$ over those entries.
 **Where the phantom comes from.** The rule entered 41.2% of the stale legs and
 33.1% of the fresh ones, so stale books are 20.6% of all legs and
 24.4% of the uncapped entries (204 of 835). Over all
-stale legs, the fresh price plus fee exceeds the quoted one by 0.0126 per contract on average;
+stale legs, the fresh price plus fee exceeds the quoted one by 0.0126 per contract on average
+(95% interval -0.0076 to 0.0316, which includes zero);
 over the stale legs the rule entered, by 0.1800. The current and the old market logit are
 both distributed symmetrically about zero, so in this generator the all-leg average has expectation
 zero up to tick rounding and the price limits. The difference between the two averages comes from selection: the rule enters where the quoted price looks low against the model.
