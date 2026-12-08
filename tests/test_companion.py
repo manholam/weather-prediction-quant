@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from weather_pm_quant.companion.registry import CompanionSettings, Demo
+from weather_pm_quant.companion.registry import DEMOS, CompanionSettings, Demo
 from weather_pm_quant.companion.report import run_companion, write_companion
 
 
@@ -37,3 +37,11 @@ def test_scaled_settings_have_a_floor_and_keep_the_seed() -> None:
     s = CompanionSettings().scaled(0.01)
     assert (s.n_boot, s.mult_reps, s.max_null_reps) == (20, 20, 20)
     assert s.seed == CompanionSettings().seed and s.mult_cells == 500
+
+
+def test_every_demo_runs_and_plots(tmp_path: Path) -> None:
+    for demo in DEMOS:
+        res = run_companion(CompanionSettings().scaled(0.1), demos=[demo])
+        path = tmp_path / "figures" / demo.figure
+        demo.plot(res[demo.key], path)
+        assert path.stat().st_size > 0

@@ -210,6 +210,42 @@ exact calculation is the point, not new information. The interactive version of 
 Synthetic demonstrations that accompany the working paper *Edge or Noise at Small n*. Each
 subsection below states its method, the planted truth and the result with its interval.
 
+### 6.1 Screening many cells: BH, a max-statistic hurdle and a Wilson floor
+
+**Method.** Each cell has $n$ entries (uniform on 200 to 600) at one ask $a$ (uniform on 0.2 to
+0.8) with fee $f = 0.02a$. With $g = y - a - f$ per entry, the cell statistic is
+$t = \bar g / (s_g / \sqrt n)$, with a two-sided normal p-value. Four filters are applied
+cumulatively: $p < 0.05$; Benjamini-Hochberg at $q = 0.10$; $t > \sqrt{2 \ln M}$; and a Wilson
+95% lower bound on the hit rate above $a + f$. Entries are independent by construction here, so
+neither $t$ nor the Wilson bound is clustered; entries that share a date would need that.
+
+**Planted truth.** Of $M$ = 500 cells, 490 are null (hit probability $a + f$) and
+10 hit 0.10 more often than that.
+
+**Result**, means over 100 independently seeded screens:
+
+| Filter (cumulative) | Null cells passing | Planted cells kept | Screens with any null pass |
+|---|---|---|---|
+| raw p < 0.05 | 25.67 | 9.73 | 1.00 |
+| + BH | 1.29 | 8.43 | 0.65 |
+| + hurdle, t > 0 | 0.16 | 7.39 | 0.16 |
+| + Wilson floor | 0.16 | 7.39 | 0.16 |
+
+After all four filters the share of screens with at least one null pass is 0.16
+(95% Wilson interval 0.10 to 0.24), and the mean number of planted cells
+kept is 7.39 of 10 (95% Monte Carlo interval 7.13 to
+7.65). The filters buy fewer false cells at the price of some real ones.
+
+The hurdle $\sqrt{2 \ln M}$ = 3.53 is the leading-order size of the largest of $M$
+noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
+it is 0.191 analytically and 0.189 in 2000 simulated draws (95%
+Wilson interval 0.172 to 0.207). That figure is two-sided over all
+$M$ cells; the table's rates are measured on the null cells with a positive-sign filter, so the two
+are different quantities. Bonferroni at a 5% family-wise level would require $|t|$ >
+3.89.
+
+![Mean null and planted cells passing each cumulative filter](figures/multiplicity.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

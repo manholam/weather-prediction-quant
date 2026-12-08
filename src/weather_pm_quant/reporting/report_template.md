@@ -205,6 +205,42 @@ exact calculation is the point, not new information. The interactive version of 
 Synthetic demonstrations that accompany the working paper *Edge or Noise at Small n*. Each
 subsection below states its method, the planted truth and the result with its interval.
 
+### 6.1 Screening many cells: BH, a max-statistic hurdle and a Wilson floor
+
+**Method.** Each cell has $n$ entries (uniform on 200 to 600) at one ask $a$ (uniform on 0.2 to
+0.8) with fee $f = 0.02a$. With $g = y - a - f$ per entry, the cell statistic is
+$t = \bar g / (s_g / \sqrt n)$, with a two-sided normal p-value. Four filters are applied
+cumulatively: $p < 0.05$; Benjamini-Hochberg at $q = 0.10$; $t > \sqrt{2 \ln M}$; and a Wilson
+95% lower bound on the hit rate above $a + f$. Entries are independent by construction here, so
+neither $t$ nor the Wilson bound is clustered; entries that share a date would need that.
+
+**Planted truth.** Of $M$ = <<mult_m>> cells, <<mult_null>> are null (hit probability $a + f$) and
+<<mult_planted>> hit 0.10 more often than that.
+
+**Result**, means over <<mult_reps>> independently seeded screens:
+
+| Filter (cumulative) | Null cells passing | Planted cells kept | Screens with any null pass |
+|---|---|---|---|
+| raw p < 0.05 | <<mult_null_raw>> | <<mult_planted_raw>> | <<mult_fwer_raw>> |
+| + BH | <<mult_null_bh>> | <<mult_planted_bh>> | <<mult_fwer_bh>> |
+| + hurdle, t > 0 | <<mult_null_hurdle>> | <<mult_planted_hurdle>> | <<mult_fwer_hurdle>> |
+| + Wilson floor | <<mult_null_wilson>> | <<mult_planted_wilson>> | <<mult_fwer_wilson>> |
+
+After all four filters the share of screens with at least one null pass is <<mult_fwer_wilson>>
+(95% Wilson interval <<mult_final_lo>> to <<mult_final_hi>>), and the mean number of planted cells
+kept is <<mult_planted_wilson>> of <<mult_planted>> (95% Monte Carlo interval <<mult_kept_lo>> to
+<<mult_kept_hi>>). The filters buy fewer false cells at the price of some real ones.
+
+The hurdle $\sqrt{2 \ln M}$ = <<mult_hurdle>> is the leading-order size of the largest of $M$
+noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
+it is <<mult_fwer>> analytically and <<mult_fwer_emp>> in <<mult_max_reps>> simulated draws (95%
+Wilson interval <<mult_fwer_emp_lo>> to <<mult_fwer_emp_hi>>). That figure is two-sided over all
+$M$ cells; the table's rates are measured on the null cells with a positive-sign filter, so the two
+are different quantities. Bonferroni at a 5% family-wise level would require $|t|$ >
+<<mult_bonf>>.
+
+![Mean null and planted cells passing each cumulative filter](figures/multiplicity.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

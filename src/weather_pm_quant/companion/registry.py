@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from weather_pm_quant.companion import multiplicity
+
 
 @dataclass(frozen=True)
 class CompanionSettings:
@@ -45,4 +47,6 @@ class Demo:
     figure: str  # file name under reports/figures/
 
 
-DEMOS: list[Demo] = []
+DEMOS: list[Demo] = [
+    Demo("multiplicity", multiplicity.run, multiplicity.plot, "multiplicity.png"),
+]

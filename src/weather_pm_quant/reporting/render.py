@@ -123,7 +123,33 @@ def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> d
         out[f"power_se_{i}"] = f"{pc['days_se'][i]:.0f}"
         out[f"power_gap_{i}"] = f"{pc['exact_days'][i] - pc['days_to_target'][i]:.0f}"
         out[f"power_d_{i}"] = f"{d:g}"
-    # Companion placeholders are added by the demo tasks (``comp`` is the companion.json content).
+    out.update(_multiplicity_values(comp["multiplicity"]))
+    return out
+
+
+def _multiplicity_values(res: dict[str, Any]) -> dict[str, str]:
+    """Placeholders of the multiplicity screen (section 6.1)."""
+    out = {
+        "mult_m": f"{res['m']}",
+        "mult_planted": f"{res['n_planted']}",
+        "mult_null": f"{res['m'] - res['n_planted']}",
+        "mult_reps": f"{res['n_reps']}",
+        "mult_max_reps": f"{res['max_null_reps']}",
+        "mult_hurdle": f"{res['hurdle']:.2f}",
+        "mult_bonf": f"{res['bonferroni_t']:.2f}",
+        "mult_fwer": f"{res['fwer_analytic']:.3f}",
+        "mult_fwer_emp": f"{res['fwer_empirical']:.3f}",
+        "mult_fwer_emp_lo": f"{res['fwer_empirical_ci'][0]:.3f}",
+        "mult_fwer_emp_hi": f"{res['fwer_empirical_ci'][1]:.3f}",
+        "mult_final_lo": f"{res['fwer_final_ci'][0]:.2f}",
+        "mult_final_hi": f"{res['fwer_final_ci'][1]:.2f}",
+        "mult_kept_lo": f"{res['planted_kept_final_ci'][0]:.2f}",
+        "mult_kept_hi": f"{res['planted_kept_final_ci'][1]:.2f}",
+    }
+    for i, stage in enumerate(res["stages"]):
+        out[f"mult_null_{stage}"] = f"{res['null_pass_mean'][i]:.2f}"
+        out[f"mult_planted_{stage}"] = f"{res['planted_pass_mean'][i]:.2f}"
+        out[f"mult_fwer_{stage}"] = f"{res['fwer_by_stage'][i]:.2f}"
     return out
 
 

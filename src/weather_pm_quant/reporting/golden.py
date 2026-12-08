@@ -105,6 +105,17 @@ def specs() -> list[MetricSpec]:
                 0.5,
             )
         )
+    for key, atol in (
+        ("hurdle", 1e-9),
+        ("fwer_analytic", 1e-6),
+        ("fwer_empirical", 0.02),
+        ("null_pass_raw_mean", 1.5),
+        ("null_pass_final_mean", 0.2),
+        ("planted_kept_final_mean", 1.0),
+    ):
+        out.append(
+            MetricSpec(f"companion.multiplicity.{key}", "companion", ("multiplicity", key), atol)
+        )
     return out
 
 

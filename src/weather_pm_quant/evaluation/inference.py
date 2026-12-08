@@ -1,4 +1,4 @@
-"""Forecast-comparison inference: Newey-West variance, Diebold-Mariano test, cluster bootstrap."""
+"""Inference: Wilson interval, Newey-West variance, Diebold-Mariano test, cluster bootstrap."""
 
 from __future__ import annotations
 
@@ -10,6 +10,28 @@ from numpy.typing import ArrayLike, NDArray
 from scipy import stats
 
 Floats = NDArray[np.float64]
+
+
+def wilson_interval(wins: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson (1927) score interval for a binomial proportion, clipped to ``[0, 1]``.
+
+    ``(p + z^2/2n -+ z * sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n)`` with ``p = wins / n``.
+    ``z = 1.96`` (about 95%) is an illustrative default. With ``n = 0`` there is no information
+    and the interval is ``(0, 1)``.
+    """
+    if not 0 <= wins <= n:
+        raise ValueError("need 0 <= wins <= n")
+    if n == 0:
+        return 0.0, 1.0
+    p = wins / n
+    z2 = z * z
+    centre = p + z2 / (2.0 * n)
+    half = z * float(np.sqrt(p * (1.0 - p) / n + z2 / (4.0 * n * n)))
+    scale = 1.0 + z2 / n
+    # The end points are exact at 0 and n wins; set them so rounding cannot move them.
+    low = 0.0 if wins == 0 else max(0.0, (centre - half) / scale)
+    high = 1.0 if wins == n else min(1.0, (centre + half) / scale)
+    return float(low), float(high)
 
 
 def newey_west_variance(x: ArrayLike, lags: int) -> float:

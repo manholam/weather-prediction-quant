@@ -6,5 +6,54 @@
   "mult_planted": 10,
   "mult_reps": 100,
   "max_null_reps": 2000
+ },
+ "multiplicity": {
+  "m": 500,
+  "n_planted": 10,
+  "n_reps": 100,
+  "max_null_reps": 2000,
+  "stages": [
+   "raw",
+   "bh",
+   "hurdle",
+   "wilson"
+  ],
+  "null_pass_mean": [
+   25.67,
+   1.29,
+   0.16,
+   0.16
+  ],
+  "planted_pass_mean": [
+   9.73,
+   8.43,
+   7.39,
+   7.39
+  ],
+  "fwer_by_stage": [
+   1.0,
+   0.65,
+   0.16,
+   0.16
+  ],
+  "fwer_final_ci": [
+   0.100952,
+   0.244204
+  ],
+  "hurdle": 3.525509,
+  "bonferroni_t": 3.890592,
+  "fwer_analytic": 0.190533,
+  "fwer_empirical": 0.189,
+  "fwer_empirical_ci": [
+   0.172444,
+   0.206749
+  ],
+  "null_pass_raw_mean": 25.67,
+  "null_pass_final_mean": 0.16,
+  "planted_kept_final_mean": 7.39,
+  "planted_kept_final_ci": [
+   7.127341,
+   7.652659
+  ]
  }
 }
