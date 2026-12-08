@@ -1,4 +1,4 @@
-.PHONY: demo test fetch sample bench site skill
+.PHONY: demo test badges fetch sample bench site skill
 
 # Local gate: lint, strict typing, tests with coverage.
 test:
@@ -6,8 +6,15 @@ test:
 	uv run mypy --strict src
 	uv run pytest --cov
 
-# Offline end-to-end run (about 1 min): skill study, backtest studies, figures, page grids, report,
-# and a tolerance check of curated metrics against reports/golden_metrics.json.
+# Static test-count and coverage badges in README.md, from a full test run (fails if the run fails).
+badges:
+	mkdir -p build
+	uv run pytest --cov --cov-report=json -q > build/pytest_output.txt || (cat build/pytest_output.txt; exit 1)
+	uv run python -m weather_pm_quant.reporting.readme badges-from-run build/pytest_output.txt coverage.json
+
+# Offline end-to-end run (about a minute): skill study, backtest studies, companion demos, figures, page
+# grids, report, README results, and a tolerance check of curated metrics against
+# reports/golden_metrics.json.
 demo:
 	uv run python -m weather_pm_quant.reporting.demo
 

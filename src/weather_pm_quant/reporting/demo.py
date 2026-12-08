@@ -1,7 +1,8 @@
 """Offline end-to-end run: ``make demo``.
 
-Runs the forecast skill study on the committed sample, the backtest studies, the figures, the
-interactive-page grids and the report, then checks a curated metric subset against the golden file.
+Runs the forecast skill study on the committed sample, the backtest studies, the companion
+demos, the figures, the interactive-page grids, the report and the README results block, then
+checks a curated metric subset against the golden file.
 Each step is timed; the run fails if the total exceeds the three-minute budget or any golden metric
 deviates. Timings are written to ``build/demo_timings.json`` (untracked).
 """
@@ -15,10 +16,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 from weather_pm_quant.backtest.report import write_backtest
+from weather_pm_quant.companion.report import write_companion
 from weather_pm_quant.forecast.skill import run as run_skill
 from weather_pm_quant.reporting import golden
 from weather_pm_quant.reporting.bench import DEMO_BUDGET_S
 from weather_pm_quant.reporting.figures import plot_forecast_skill
+from weather_pm_quant.reporting.readme import write_results
 from weather_pm_quant.reporting.render import write_report
 from weather_pm_quant.reporting.site import write_grids
 
@@ -33,6 +36,7 @@ def main() -> int:
             lambda: run_skill(ROOT / "data" / "sample", REPORTS / "forecast_skill.json"),
         ),
         ("backtest studies and figures", lambda: write_backtest(REPORTS)),
+        ("companion demos and figures", lambda: write_companion(REPORTS)),
         (
             "skill figure",
             lambda: plot_forecast_skill(
@@ -42,6 +46,7 @@ def main() -> int:
         ),
         ("interactive-page grids", write_grids),
         ("report", write_report),
+        ("README results", write_results),
     ]
     timings: dict[str, float] = {}
     t_start = time.perf_counter()

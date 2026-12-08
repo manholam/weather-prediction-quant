@@ -1,8 +1,9 @@
 """Wall-clock timing of the expensive steps against the three-minute demo budget.
 
 ``python -m weather_pm_quant.reporting.bench`` times, at their demo sizes, the date-clustered
-bootstrap of the skill study, the bootstrap inside the backtest cells, and the power curve (plus the
-false-positive study), and exits non-zero if any step or the total exceeds its budget.
+bootstrap of the skill study, the bootstrap inside the backtest cells, the power curve (plus the
+false-positive study) and each registered companion demo, and exits non-zero if any step or the
+total exceeds its budget.
 """
 
 from __future__ import annotations
@@ -11,11 +12,13 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 
 from weather_pm_quant.backtest.edge import false_positive_rate, power_curve
 from weather_pm_quant.backtest.report import BacktestSettings
+from weather_pm_quant.companion.registry import DEMOS, CompanionSettings
 from weather_pm_quant.evaluation import date_cluster_bootstrap
 
 DEMO_BUDGET_S = 180.0
@@ -43,7 +46,8 @@ def run_benchmark(scale: float = 1.0) -> list[Timing]:
     dates = np.repeat(np.arange(718), 3)
     paired = rng.normal(size=(dates.size, 2))
     daily = rng.normal(size=s.replay_days)
-    return [
+    comp = CompanionSettings().scaled(scale)
+    timings = [
         _time(
             f"skill bootstrap ({n_skill} resamples, 718 dates x 3 cities)",
             lambda: date_cluster_bootstrap(
@@ -74,6 +78,9 @@ def run_benchmark(scale: float = 1.0) -> list[Timing]:
             ),
         ),
     ]
+    for demo in DEMOS:
+        timings.append(_time(f"companion demo: {demo.key}", partial(demo.run, comp)))
+    return timings
 
 
 def main() -> int:

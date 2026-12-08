@@ -1,4 +1,4 @@
-title = "weather-prediction-market-quant gitleaks config"
+title = "weather-prediction-quant gitleaks config"
 
 [extend]
 useDefault = true
