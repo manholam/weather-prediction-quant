@@ -40,9 +40,10 @@ Companion code to the working paper *Edge or Noise at Small n*. <!-- TODO(owner)
   101, Monte Carlo SE about 7 days) and 26 days at
   0.5 sigma (exact: 27).
 - **Multiplicity screen: recovers the planted cells, in part.** Of 10 planted cells
-  among 500, the four cumulative filters keep 7.39 on average, and cut the
-  mean number of null cells passing from 25.67 to 0.16. A share of
-  0.16 of screens still passes at least one null cell.
+  among 500, the four cumulative filters keep 7.39 on average. The mean
+  number of null cells passing is 25.67 at the first filter (raw p < 0.05) and
+  0.16 after all four. A share of 0.16 of screens still passes at
+  least one null cell.
 - **Skill against the market: recovers the planted information.** A walk-forward blend of model and
   market gains 0.0094 [0.0054, 0.0133] in Brier score over the recalibrated market, an
   interval that lies above zero. With no information planted the gain is
@@ -62,13 +63,13 @@ Companion code to the working paper *Edge or Noise at Small n*. <!-- TODO(owner)
   (0.0339 to 0.0857; expected
   0.0546).
 - **Size curve on a depth ladder: recovers the planted best stake within its interval.** The
-  in-sample best stake per entry is 55 dollars (95% interval 30 to
-  75); the planted one, 65 dollars, lies inside that
-  interval.
+  in-sample best stake per entry is 55 dollars (95% interval
+  30 to 75); the planted one, 65 dollars,
+  lies inside that interval.
 - **Stale-quote cap: recovers the planted fresh-book result.** At quoted prices the uncapped gap is
   0.1022 per contract, of which 0.0440 comes from quoted prices
-  no longer on offer. With the cap the gap is 0.0675 (95% interval 0.0306 to
-  0.1040), and its planted
+  no longer on offer. With the cap the gap is 0.0675 (95% interval
+  0.0306 to 0.1040), and its planted
   expected value, 0.0861, lies inside that interval. The cap removes
   the phantom; it does not add profit.
 <!-- results:end -->

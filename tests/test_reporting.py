@@ -233,6 +233,13 @@ class TestReadme:
         comp["sizing"]["s_star"] = 12345.0
         assert "12345" in render_results(results[0], results[1], comp)
 
+    def test_results_command_rewrites_the_block(self, tmp_path: Path) -> None:
+        readme = tmp_path / "README.md"
+        readme.write_text("<!-- results:start -->\nstale\n<!-- results:end -->\n")
+        readme_main(["results"], readme)
+        assert "stale\n" not in readme.read_text()
+        assert "**Forecast skill (real data).**" in readme.read_text()
+
     def test_synthetic_sentence_is_directly_under_the_thesis(self) -> None:
         lines = self.text.splitlines()
         thesis = next(i for i, line in enumerate(lines) if line.startswith("Thesis:"))

@@ -52,9 +52,10 @@ _RESULTS = """\
   <<power_ex_1>>, Monte Carlo SE about <<power_se_1>> days) and <<power_mc_3>> days at
   <<power_d_3>> sigma (exact: <<power_ex_3>>).
 - **Multiplicity screen: recovers the planted cells, in part.** Of <<mult_planted>> planted cells
-  among <<mult_m>>, the four cumulative filters keep <<mult_planted_wilson>> on average, and cut the
-  mean number of null cells passing from <<mult_null_raw>> to <<mult_null_wilson>>. A share of
-  <<mult_fwer_wilson>> of screens still passes at least one null cell.
+  among <<mult_m>>, the four cumulative filters keep <<mult_planted_wilson>> on average. The mean
+  number of null cells passing is <<mult_null_raw>> at the first filter (raw p < 0.05) and
+  <<mult_null_wilson>> after all four. A share of <<mult_fwer_wilson>> of screens still passes at
+  least one null cell.
 - **Skill against the market: recovers the planted information.** A walk-forward blend of model and
   market gains <<ms_planted_gain_vs_market_recal>> in Brier score over the recalibrated market, an
   interval that <<ms_planted_gain_vs_market_recal_zero>>. With no information planted the gain is
@@ -74,13 +75,13 @@ _RESULTS = """\
   (<<ct_price_favourite_lo>> to <<ct_price_favourite_hi>>; expected
   <<ct_price_edge_favourite_expected>>).
 - **Size curve on a depth ladder: recovers the planted best stake within its interval.** The
-  in-sample best stake per entry is <<sz_s_star>> dollars (95% interval <<sz_s_star_lo>> to
-  <<sz_s_star_hi>>); the planted one, <<sz_s_star_true>> dollars, <<sz_true_position>> that
-  interval.
+  in-sample best stake per entry is <<sz_s_star>> dollars (<<sz_ci_level>>% interval
+  <<sz_s_star_lo>> to <<sz_s_star_hi>>); the planted one, <<sz_s_star_true>> dollars,
+  <<sz_true_position>> that interval.
 - **Stale-quote cap: recovers the planted fresh-book result.** At quoted prices the uncapped gap is
   <<st_gap_uncapped>> per contract, of which <<st_phantom>> comes from quoted prices
-  no longer on offer. With the cap the gap is <<st_gap_capped>> (95% interval <<st_capped_lo>> to
-  <<st_capped_hi>>), and its planted
+  no longer on offer. With the cap the gap is <<st_gap_capped>> (<<st_ci_level>>% interval
+  <<st_capped_lo>> to <<st_capped_hi>>), and its planted
   expected value, <<st_gap_oracle>>, <<st_oracle_position>> that interval. The cap removes
   the phantom; it does not add profit."""
 
