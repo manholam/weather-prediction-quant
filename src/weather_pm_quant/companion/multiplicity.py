@@ -118,7 +118,7 @@ def plot(res: dict[str, Any], path: Path) -> None:
     ax.set_ylabel(f"mean cells passing ({res['n_reps']} screens)")
     ax.margins(y=0.1)
     ax.annotate(
-        f"hurdle |t| > {res['hurdle']:.2f} alone: P(any of {res['m']} pure-noise cells)\n"
+        f"hurdle {res['hurdle']:.2f}: P(any |z| above it), {res['m']} independent N(0,1)\n"
         f"= {res['fwer_analytic']:.2f} analytic, {res['fwer_empirical']:.2f} simulated",
         xy=(0.98, 0.72),
         xycoords="axes fraction",

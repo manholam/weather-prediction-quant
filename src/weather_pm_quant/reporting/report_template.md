@@ -229,15 +229,25 @@ neither $t$ nor the Wilson bound is clustered; entries that share a date would n
 After all four filters the share of screens with at least one null pass is <<mult_fwer_wilson>>
 (95% Wilson interval <<mult_final_lo>> to <<mult_final_hi>>), and the mean number of planted cells
 kept is <<mult_planted_wilson>> of <<mult_planted>> (95% Monte Carlo interval <<mult_kept_lo>> to
-<<mult_kept_hi>>). The filters buy fewer false cells at the price of some real ones.
+<<mult_kept_hi>>).
 
-The hurdle $\sqrt{2 \ln M}$ = <<mult_hurdle>> is the leading-order size of the largest of $M$
-noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
+**Marginal effects.** In these screens the hurdle does the final filtering, at the price of some
+real cells. The Wilson floor removes nothing after it: its lower bound clears $a + f$ exactly when
+the score statistic $(\hat p - a - f) / \sqrt{(a + f)(1 - a - f) / n}$, with $\hat p$ the hit
+rate, exceeds 1.96, which at these $n$ and prices is far weaker than $t$ > <<mult_hurdle>>. BH is
+also redundant once the hurdle applies, and matters here only as an intermediate stage: with three
+or more rejections, which the planted cells normally supply, its p-value cutoff lies above the
+p-value at the hurdle.
+
+The hurdle $\sqrt{2 \ln M}$ = <<mult_hurdle>> is the leading-order (asymptotic) size of the largest
+of $M$ noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
 it is <<mult_fwer>> analytically and <<mult_fwer_emp>> in <<mult_max_reps>> simulated draws (95%
 Wilson interval <<mult_fwer_emp_lo>> to <<mult_fwer_emp_hi>>). That figure is two-sided over all
-$M$ cells; the table's rates are measured on the null cells with a positive-sign filter, so the two
-are different quantities. Bonferroni at a 5% family-wise level would require $|t|$ >
-<<mult_bonf>>.
+$M$ cells. The table counts null cells only, and its last two rows also require $t > 0$ (the first
+two are two-sided), so those rows are a different quantity. Cell $t$ statistics are studentised
+binomial counts, not normals, and exceed the hurdle more often than normal theory predicts, which
+explains much of the <<mult_fwer_wilson>> in the last two rows. The Bonferroni threshold for a 5%
+family-wise level, $|t|$ > <<mult_bonf>>, rests on normal theory too and is likewise nominal.
 
 ![Mean null and planted cells passing each cumulative filter](figures/multiplicity.png)
 

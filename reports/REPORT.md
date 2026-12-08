@@ -234,15 +234,25 @@ neither $t$ nor the Wilson bound is clustered; entries that share a date would n
 After all four filters the share of screens with at least one null pass is 0.16
 (95% Wilson interval 0.10 to 0.24), and the mean number of planted cells
 kept is 7.39 of 10 (95% Monte Carlo interval 7.13 to
-7.65). The filters buy fewer false cells at the price of some real ones.
+7.65).
 
-The hurdle $\sqrt{2 \ln M}$ = 3.53 is the leading-order size of the largest of $M$
-noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
+**Marginal effects.** In these screens the hurdle does the final filtering, at the price of some
+real cells. The Wilson floor removes nothing after it: its lower bound clears $a + f$ exactly when
+the score statistic $(\hat p - a - f) / \sqrt{(a + f)(1 - a - f) / n}$, with $\hat p$ the hit
+rate, exceeds 1.96, which at these $n$ and prices is far weaker than $t$ > 3.53. BH is
+also redundant once the hurdle applies, and matters here only as an intermediate stage: with three
+or more rejections, which the planted cells normally supply, its p-value cutoff lies above the
+p-value at the hurdle.
+
+The hurdle $\sqrt{2 \ln M}$ = 3.53 is the leading-order (asymptotic) size of the largest
+of $M$ noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
 it is 0.191 analytically and 0.189 in 2000 simulated draws (95%
 Wilson interval 0.172 to 0.207). That figure is two-sided over all
-$M$ cells; the table's rates are measured on the null cells with a positive-sign filter, so the two
-are different quantities. Bonferroni at a 5% family-wise level would require $|t|$ >
-3.89.
+$M$ cells. The table counts null cells only, and its last two rows also require $t > 0$ (the first
+two are two-sided), so those rows are a different quantity. Cell $t$ statistics are studentised
+binomial counts, not normals, and exceed the hurdle more often than normal theory predicts, which
+explains much of the 0.16 in the last two rows. The Bonferroni threshold for a 5%
+family-wise level, $|t|$ > 3.89, rests on normal theory too and is likewise nominal.
 
 ![Mean null and planted cells passing each cumulative filter](figures/multiplicity.png)
 

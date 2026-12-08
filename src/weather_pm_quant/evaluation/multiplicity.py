@@ -28,7 +28,7 @@ def benjamini_hochberg(p: ArrayLike, q: float = 0.10) -> NDArray[np.bool_]:
 
 
 def max_stat_hurdle(m: int) -> float:
-    """``sqrt(2 ln m)``: the leading-order size of the largest of ``m`` standard normal draws.
+    """``sqrt(2 ln m)``: leading-order (asymptotic) size of the largest of ``m`` N(0, 1) draws.
 
     It is a yardstick for "what the best of ``m`` null cells looks like", not a test with a
     chosen error rate: see :func:`max_stat_fwer` for the rate it actually has.
