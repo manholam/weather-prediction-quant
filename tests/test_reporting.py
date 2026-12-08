@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from weather_pm_quant.reporting import golden
+from weather_pm_quant.companion.registry import CompanionSettings, Demo
+from weather_pm_quant.reporting import bench, golden
 from weather_pm_quant.reporting.bench import DEMO_BUDGET_S, STEP_BUDGET_S, run_benchmark
 from weather_pm_quant.reporting.render import render, values
 from weather_pm_quant.reporting.site import build_pages, pnl_grid, power_grid, write_grids
@@ -112,7 +113,9 @@ class TestSite:
 
 
 class TestBenchmark:
-    def test_scaled_steps_run_within_their_budget(self) -> None:
+    def test_scaled_steps_run_within_their_budget(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        # No companion demos here: they carry no wall-clock assertions in the tests.
+        monkeypatch.setattr(bench, "DEMOS", [])
         # A tenth of the demo Monte Carlo sizes against a third of the budgets (slow runners).
         timings = run_benchmark(scale=0.1)
         assert [t.name.split(" (")[0] for t in timings] == [
@@ -123,6 +126,19 @@ class TestBenchmark:
         ]
         assert all(t.seconds < STEP_BUDGET_S / 3 for t in timings)
         assert sum(t.seconds for t in timings) < DEMO_BUDGET_S / 3
+
+    def test_each_companion_demo_is_a_timed_step(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        seen: list[CompanionSettings] = []
+
+        def run(settings: CompanionSettings) -> dict[str, Any]:
+            seen.append(settings)
+            return {}
+
+        demo = Demo("fake", run, lambda res, path: None, "fake.png")
+        monkeypatch.setattr(bench, "DEMOS", [demo])
+        timings = run_benchmark(scale=0.01)
+        assert timings[-1].name == "companion demo: fake"
+        assert seen == [CompanionSettings().scaled(0.01)]
 
 
 class TestFigures:
