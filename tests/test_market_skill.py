@@ -60,7 +60,7 @@ def _synthetic(seed: int = 4) -> tuple[Any, Any, Any, Any]:
 def test_training_excludes_legs_unsettled_at_refit() -> None:
     date, settle, y, features = _synthetic()
     r = 60  # the third grid date, first_date + 2 * 30
-    # Entered well before the refit (also before r - purge_days) but settled after it.
+    # Dated well before the refit (also before r - purge_days) but settled after it.
     late = (date >= 45) & (date < 50)
     settle = np.where(late, r + 5, settle)
     y = np.where(late, 1.0, y)
@@ -81,7 +81,7 @@ def test_training_excludes_legs_unsettled_at_refit() -> None:
 def test_grid_dates_without_enough_training_rows_are_skipped() -> None:
     date, settle, y, features = _synthetic()
     res = walk_forward_recalibration(date, settle, y, features, min_train=400)
-    # Day 30 has 270 settled rows (< 400), so the first fit is at day 60.
+    # Day 30 has 260 settled rows (< 400), so the first fit is at day 60.
     assert [w.refit_date for w in res.windows] == [60, 90]
     assert np.array_equal(res.scored, date >= 60)
     assert np.isnan(res.p_recal[~res.scored]).all()

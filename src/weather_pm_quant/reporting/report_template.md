@@ -262,8 +262,8 @@ $\mathrm{logit}\,P(y=1) = a + b\,\mathrm{logit}\,p$; calibrated probabilities ha
 $b = 1$. The recalibrated blend is the logistic regression of $y$ on $\mathrm{logit}\,p$ and
 $\mathrm{logit}\,\hat q$, and the recalibrated market the one on $\mathrm{logit}\,\hat q$ alone. Both
 are refitted every <<ms_refit>> days on an expanding window of legs settled at least <<ms_purge>>
-days before the refit date (a filter on the settlement date, not the entry date), with at least
-<<ms_min_train>> training legs, and are applied to the legs entered until the next refit date.
+days before the refit date (a filter on the settlement date, not the leg's own date), with at least
+<<ms_min_train>> training legs, and are applied to legs dated from the refit date up to the next one.
 
 **Planted truth.** The market observes a logit $m$; the outcome has probability
 $\sigma(m + u)$. The model reports $\sigma(<<ms_overconf>>\,(m + u + e))$ with noise $e$, so it is
@@ -295,6 +295,12 @@ $\Delta BS$ <<ms_null_delta_bs_zero>>, and the interval for the blend's gain ove
 market <<ms_null_gain_vs_market_recal_zero>>.
 The comparison with the recalibrated market separates what the model adds from what refitting the
 market price alone would give.
+
+In the null panel the market probability is the true one, so any departure of its slope from 1 is
+sampling variation in the scored outcomes. The blend's coefficients are fitted to past outcomes only,
+and its slope is then measured on the later legs those fits score. That slope carries the estimation
+error of the fits as well as the noise in the scored outcomes, while its interval holds the fits
+fixed, so the interval is not a calibration test of the method.
 
 ![Reliability on the planted panel and the blend's Brier gains on both panels](figures/market_skill.png)
 

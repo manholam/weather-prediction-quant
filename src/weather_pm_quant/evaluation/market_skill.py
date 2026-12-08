@@ -113,10 +113,11 @@ def walk_forward_recalibration(
 
     Refit dates are the grid ``first_date + j * refit_every_days``. At refit date ``r`` the
     training rows are those with ``settle_date <= r - purge_days`` (an outcome is usable only once
-    settled, whatever the entry date), and the fit applies to rows with
-    ``r <= date < r + refit_every_days``. A grid date with fewer than ``min_train`` training rows
-    fits nothing: its rows keep the previous fit, or are not scored if there is none. Dates are
-    integer day numbers; ``features`` (shape ``(n, k)``, no intercept) are used as given.
+    settled, whatever the leg's own date), and the fit applies to legs dated from the refit date up
+    to the next one (``r <= date < r + refit_every_days``). A grid date with fewer than
+    ``min_train`` training rows fits nothing: its rows keep the previous fit, or are not scored if
+    there is none. Dates are integer day numbers; ``features`` (shape ``(n, k)``, no intercept) are
+    used as given.
     """
     d = np.asarray(date, dtype=np.int64)
     settle = np.asarray(settle_date, dtype=np.int64)
