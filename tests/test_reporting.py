@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +14,15 @@ import pytest
 from weather_pm_quant.companion.registry import CompanionSettings, Demo
 from weather_pm_quant.reporting import bench, golden
 from weather_pm_quant.reporting.bench import DEMO_BUDGET_S, STEP_BUDGET_S, run_benchmark
+from weather_pm_quant.reporting.readme import (
+    main as readme_main,
+)
+from weather_pm_quant.reporting.readme import (
+    parse_pytest_passed,
+    render_badges,
+    render_results,
+    replace_block,
+)
 from weather_pm_quant.reporting.render import _p_text, render, values
 from weather_pm_quant.reporting.site import build_pages, pnl_grid, power_grid, write_grids
 
@@ -159,3 +170,111 @@ class TestFigures:
         path = tmp_path / "f" / "skill.png"
         plot_forecast_skill(results[0], path)
         assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+class TestBadges:
+    def test_render_badges(self) -> None:
+        block = render_badges(312, 91.4)
+        assert "https://img.shields.io/badge/tests-312%20passed-brightgreen" in block
+        assert "https://img.shields.io/badge/coverage-91%25-brightgreen" in block
+
+    def test_coverage_is_rounded_down(self) -> None:
+        assert "coverage-91%25" in render_badges(1, 91.99)
+
+    def test_replace_block_replaces_only_block(self) -> None:
+        text = "a\n<!-- x:start -->\nold\n<!-- x:end -->\nb\n<!-- y:start -->\nz\n<!-- y:end -->\n"
+        assert replace_block(text, "x", "new") == text.replace("old", "new")
+
+    @pytest.mark.parametrize("text", ["none", "<!-- x:start -->", "<!-- x:end --><!-- x:start -->"])
+    def test_replace_block_needs_both_markers(self, text: str) -> None:
+        with pytest.raises(ValueError, match="markers"):
+            replace_block(text, "x", "new")
+
+    def test_parse_pytest_passed(self) -> None:
+        assert parse_pytest_passed("312 passed, 2 skipped in 98.1s") == 312
+        output = "tests/a.py ..\nTotal coverage: 93.00%\n== 5 passed in 61.00s (0:01:01) ==\n"
+        assert parse_pytest_passed(output) == 5
+
+    def test_parse_pytest_passed_needs_a_summary(self) -> None:
+        with pytest.raises(ValueError, match="summary"):
+            parse_pytest_passed("2 failed in 1.0s")
+
+    def test_badges_command_reads_the_run_outputs(self, tmp_path: Path) -> None:
+        readme = tmp_path / "README.md"
+        readme.write_text("<!-- badges:start -->\n<!-- badges:end -->\n")
+        summary = tmp_path / "pytest.txt"
+        summary.write_text("....\n7 passed in 1.00s\n")
+        coverage = tmp_path / "coverage.json"
+        coverage.write_text(json.dumps({"totals": {"percent_covered": 93.7}}))
+        readme_main(["badges-from-run", str(summary), str(coverage)], readme)
+        assert readme.read_text().count("tests-7%20passed") == 1
+        assert "coverage-93%25" in readme.read_text()
+        readme_main(["badges", "8", "94.2"], readme)
+        assert "tests-8%20passed" in readme.read_text()
+
+
+SYNTHETIC = "All market results are synthetic by design; real data is used for forecast skill."
+COMPANION = "Companion code to the working paper *Edge or Noise at Small n*."
+
+
+class TestReadme:
+    text = (ROOT / "README.md").read_text()
+
+    def map_rows(self) -> list[list[str]]:
+        section = self.text.split("## Paper section")[1].split("\n## ")[0]
+        rows = [line for line in section.splitlines() if line.startswith("| §")]
+        return [[cell.strip() for cell in row.strip("|").split("|")] for row in rows]
+
+    def test_readme_results_block_equals_rendering(self, results: Results) -> None:
+        assert replace_block(self.text, "results", render_results(*results)) == self.text
+
+    def test_results_numbers_follow_the_results(self, results: Results) -> None:
+        comp = json.loads(json.dumps(results[2]))
+        comp["sizing"]["s_star"] = 12345.0
+        assert "12345" in render_results(results[0], results[1], comp)
+
+    def test_synthetic_sentence_is_directly_under_the_thesis(self) -> None:
+        lines = self.text.splitlines()
+        thesis = next(i for i, line in enumerate(lines) if line.startswith("Thesis:"))
+        assert lines[thesis + 1] == SYNTHETIC
+
+    def test_companion_sentence(self) -> None:
+        assert COMPANION in self.text
+        assert "<!-- TODO(owner): link the hosted PDF here -->" in self.text
+
+    def test_map_paths_exist(self) -> None:
+        rows = self.map_rows()
+        assert len(rows) == 11
+        for _, _, modules, tests, figure in rows:
+            found = re.findall(r"`([a-z_]+/[a-z_]+\.py)`", modules)
+            assert found
+            for rel in found:
+                assert (ROOT / "src" / "weather_pm_quant" / rel).is_file(), rel
+            for rel in re.findall(r"`(tests/[a-z_]+\.py)`", tests):
+                assert (ROOT / rel).is_file(), rel
+            for name in re.findall(r"[a-z_]+\.png", figure):
+                assert (REPORTS / "figures" / name).is_file(), name
+
+    def test_linked_files_exist(self) -> None:
+        links = re.findall(r"\]\((?!https?:)([^)#]+)\)", self.text)
+        assert links and all((ROOT / rel).exists() for rel in links)
+
+    def test_wording(self) -> None:
+        flat = " ".join(self.text.split())
+        assert "pre-registered" not in flat
+        assert "p < 1e-" not in flat
+        hits = [m.start() for m in re.finditer("pre-specified", flat)]
+        assert hits
+        for i in hits:
+            assert "no external registry" in flat[max(0, i - 200) : i + 200], flat[i : i + 80]
+
+    def test_no_old_repo_name(self) -> None:
+        git = shutil.which("git")
+        if git is None or not (ROOT / ".git").exists():
+            pytest.skip("not a git checkout")
+        token = ("weather-prediction-" + "market-quant").encode()
+        listed = subprocess.run(
+            [git, "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True
+        ).stdout
+        names = [n.decode() for n in listed.split(b"\0") if n]
+        assert [n for n in names if (ROOT / n).is_file() and token in (ROOT / n).read_bytes()] == []

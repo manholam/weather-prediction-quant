@@ -1,8 +1,8 @@
 # Validating a temperature-market backtest against known truth
 
 This report walks through the machinery in the repository and the numbers it produces. Every figure
-in the text is filled in from `reports/forecast_skill.json` and `reports/backtest.json` when
-`make demo` regenerates this file.
+in the text is filled in from `reports/forecast_skill.json`, `reports/backtest.json` and
+`reports/companion.json` when `make demo` regenerates this file.
 
 The thesis is that a research pipeline should be validated where the answer is known before it is
 trusted where it is not. Two parts follow from that:
@@ -215,7 +215,8 @@ exact calculation is the point, not new information. The interactive version of 
 ## 6. Companion demos for the paper
 
 Synthetic demonstrations that accompany the working paper *Edge or Noise at Small n*. Each
-subsection below states its method, the planted truth and the result with its interval.
+subsection below states its method and the planted truth, then the result, with intervals for its
+headline quantities.
 
 ### 6.1 Screening many cells: BH, a max-statistic hurdle and a Wilson floor
 
@@ -592,10 +593,11 @@ logarithmic scoring rule, and a simulation reproduces the cost identity to numer
 ## 8. Reproducing
 
 `make demo` runs offline from the committed sample: the forecast skill study, the backtest studies,
-the figures, the interactive-page grids, this report and a check of a curated metric subset
-(`reports/golden_metrics.json`) against its tolerances. It completes in about a minute on a laptop;
-the bootstrap and power-curve steps are timed separately by `make bench`. All seeds are fixed, so
-reruns reproduce the committed outputs.
+the companion demos of section 6, the figures, the interactive-page grids, this report, the results
+section of the README and a check of a curated metric subset (`reports/golden_metrics.json`) against
+its tolerances. It completes in about a minute on a laptop; the bootstrap, power-curve and companion
+demo steps are timed separately by `make bench`. All seeds are fixed, so reruns reproduce the
+committed outputs.
 
 ## 9. Limitations
 
@@ -671,15 +673,17 @@ src/weather_pm_quant/
   schemas.py     frozen dataclasses at module boundaries: Forecast, Observation, MarketSnapshot, Fill
   store/         append-only Parquet tables, DuckDB views, as-of reads and ASOF JOIN
   ingest/        NOAA GHCN-D, Open-Meteo Previous-Runs, Polymarket parsers, sample builder
-  synthetic/     generator of forecasts, outcomes and market books with an optional planted edge
+  synthetic/     generators with planted truth: temperature-bucket books and a binary-leg panel
   forecast/      climatology, raw NWP and Gaussian EMOS; rolling out-of-sample skill study
-  evaluation/    scoring rules, calibration diagnostics, Diebold-Mariano test, cluster bootstrap, LMSR
+  evaluation/    scoring rules, calibration, market skill, multiplicity, Diebold-Mariano, bootstrap, LMSR
   markets/       bucket grid, de-vig methods, implied distribution
-  backtest/      causal replay, fills, Kelly sizing, edge recovery, false-positive rate, power curve
-  reporting/     golden metrics check, report rendering, page grids, timing benchmark, demo run
+  backtest/      causal replay, fills, Kelly, edge tests, identity, controls, size curve, stale cap
+  companion/     one planted-truth demo per paper method, written to companion.json
+  reporting/     golden metrics check, report and README rendering, page grids, benchmark, demo run
 tests/           pytest suite (analytic and known-value cases)
 data/sample/     committed sample (NOAA TMAX, Open-Meteo day-ahead), seeded Polymarket-shaped fixtures
-reports/         REPORT.md, forecast_skill.json, backtest.json, golden_metrics.json, figures/
+reports/         REPORT.md, forecast_skill.json, backtest.json, companion.json, golden_metrics.json,
+                 figures/
 site/            static interactive page (Plotly.js) and its JSON grids
 docs/            sources.md, POLYMARKET.md, theory/
 ```
