@@ -350,6 +350,26 @@
    "value": 0.032698,
    "atol": 0.01,
    "rtol": 0.0
+  },
+  "companion.sizing.s_star": {
+   "value": 55.0,
+   "atol": 15.0,
+   "rtol": 0.0
+  },
+  "companion.sizing.s_star_true": {
+   "value": 65.0,
+   "atol": 5.0,
+   "rtol": 0.0
+  },
+  "companion.sizing.s0_true": {
+   "value": 170.0,
+   "atol": 5.0,
+   "rtol": 0.0
+  },
+  "companion.sizing.s_lb": {
+   "value": 35.0,
+   "atol": 15.0,
+   "rtol": 0.0
   }
  }
 }

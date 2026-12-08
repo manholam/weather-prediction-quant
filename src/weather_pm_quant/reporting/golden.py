@@ -148,6 +148,8 @@ def specs() -> list[MetricSpec]:
         for key in ("strategy_gap", "favourite_gap", "matched_gap", "diff_matched"):
             name = f"companion.control.{scenario}.{key}"
             out.append(MetricSpec(name, "companion", ("control", scenario, key), 0.01))
+    for key, atol in (("s_star", 15.0), ("s_star_true", 5.0), ("s0_true", 5.0), ("s_lb", 15.0)):
+        out.append(MetricSpec(f"companion.sizing.{key}", "companion", ("sizing", key), atol))
     return out
 
 

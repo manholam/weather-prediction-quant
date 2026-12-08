@@ -127,6 +127,7 @@ def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> d
     out.update(_market_skill_values(comp["market_skill"]))
     out.update(_edge_identity_values(comp["edge_identity"]))
     out.update(_control_values(comp["control"]))
+    out.update(_sizing_values(comp["sizing"]))
     return out
 
 
@@ -345,6 +346,63 @@ def _control_values(res: dict[str, Any]) -> dict[str, str]:
         if lo <= 0.0 <= hi
         else "The interval excludes zero although the model has no information beyond the price."
     )
+    return out
+
+
+def _sizing_values(res: dict[str, Any]) -> dict[str, str]:
+    """Placeholders of the size-curve demo (section 6.5)."""
+    out = {
+        "sz_days": f"{res['n_days']:,}",
+        "sz_cells": f"{res['cells_per_day']}",
+        "sz_info_sd": f"{res['info_sd']:g}",
+        "sz_min_edge": f"{res['min_edge']:g}",
+        "sz_fee_rate": f"{res['fee_rate']:g}",
+        "sz_levels": f"{res['n_levels']}",
+        "sz_level_step": f"{res['level_step']:g}",
+        "sz_level_size": f"{res['level_size']:g}",
+        "sz_tick": f"{res['tick']:g}",
+        "sz_step": f"{res['stake_step']:g}",
+        "sz_max": f"{res['stake_max']:g}",
+        "sz_q": f"{res['lower_q']:g}",
+        "sz_boot": f"{res['n_boot']:,}",
+        "sz_entries": f"{res['n_entries']:,}",
+        "sz_dates": f"{res['n_dates']:,}",
+        "sz_s_star": f"{res['s_star']:g}",
+        "sz_s_star_lo": f"{res['s_star_ci'][0]:g}",
+        "sz_s_star_hi": f"{res['s_star_ci'][1]:g}",
+        "sz_s_star_true": f"{res['s_star_true']:g}",
+        "sz_true_position": _interval_position(res["s_star_true"], res["s_star_ci"]),
+        "sz_s_lb": f"{res['s_lb']:g}",
+    }
+    gap = res["s_lb"] - res["s_star"]
+    out["sz_lb_position"] = "equal to" if gap == 0 else "below" if gap < 0 else "above"
+    out["sz_lb_note"] = (
+        " A maximiser of zero means that the lower curve is above zero at no stake on the grid."
+        if res["s_lb"] == 0
+        else ""
+    )
+    for key, curve in (("s0", "realised"), ("s0_true", "expected")):
+        out[f"sz_{key}_sentence"] = (
+            f"The {curve} curve has no return to zero above its maximiser on this grid."
+            if res[key] is None
+            else f"The {curve} curve is first back at or below zero, above its maximiser, at "
+            f"{res[key]:g} dollars."
+        )
+    rows = [
+        "| Stake per entry | Dollars | Realised total PnL | Lower curve | Expected total PnL |",
+        "|---|---|---|---|---|",
+    ]
+    for key, label in (("s_star", "$s^*$ (in-sample maximiser)"), ("s_lb", "$s_{lb}$")):
+        rows.append(
+            f"| {label} | {res[key]:g} | {res[f'pnl_at_{key}']:,.0f} "
+            f"| {res[f'lb_at_{key}']:,.0f} | {res[f'expected_at_{key}']:,.0f} |"
+        )
+    at = res["stakes"].index(res["s_star_true"])
+    rows.append(
+        f"| planted maximiser | {res['s_star_true']:g} | {res['total_pnl'][at]:,.0f} "
+        f"| {res['lb_curve'][at]:,.0f} | {res['expected_at_s_star_true']:,.0f} |"
+    )
+    out["sz_table"] = "\n".join(rows)
     return out
 
 

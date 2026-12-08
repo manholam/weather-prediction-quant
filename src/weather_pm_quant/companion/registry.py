@@ -7,7 +7,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from weather_pm_quant.companion import control, edge_identity, market_skill, multiplicity
+from weather_pm_quant.companion import (
+    control,
+    edge_identity,
+    market_skill,
+    multiplicity,
+    sizing,
+)
 
 
 @dataclass(frozen=True)
@@ -52,4 +58,5 @@ DEMOS: list[Demo] = [
     Demo("market_skill", market_skill.run, market_skill.plot, "market_skill.png"),
     Demo("edge_identity", edge_identity.run, edge_identity.plot, "edge_identity.png"),
     Demo("control", control.run, control.plot, "control.png"),
+    Demo("sizing", sizing.run, sizing.plot, "sizing.png"),
 ]

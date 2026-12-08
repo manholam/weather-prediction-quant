@@ -436,6 +436,41 @@ control uses <<ct_forecast_edge_matched_legs>> and <<ct_price_edge_matched_legs>
 
 ![Gap per contract of the rule and the two controls in both panels](figures/control.png)
 
+### 6.5 How much to stake: a size curve on the depth ladder
+
+**Method.** Every entry gets the same stake $s$ in dollars and walks its own ask ladder of
+<<sz_levels>> levels: level $k = 0, 1, \dots$ is priced at the ask plus $k$ times
+<<sz_level_step>> (capped at one minus the <<sz_tick>> tick), holds <<sz_level_size>> contracts and
+costs its price times $1 + <<sz_fee_rate>>$ per contract. A stake larger than the whole book buys
+the book and no more. With $c_i(s)$ the contracts bought and $x_i(s)$ the cash spent by entry $i$,
+the realised total is $P(s) = \sum_i [c_i(s)\,y_i - x_i(s)]$, on a grid from 0 to <<sz_max>> dollars
+in steps of <<sz_step>>. Two stakes are read from it: $s^*$, the smallest stake that maximises $P$
+(an in-sample maximiser), and $s_0$, the first stake above $s^*$ with $P \le 0$. Whole dates are then
+resampled <<sz_boot>> times, each replicate giving a whole curve. The lower curve is the
+<<sz_q>> quantile of the replicates at each stake (pointwise, not a simultaneous band), $s_{lb}$ is
+its smallest maximiser (also chosen on this sample), and the interval for $s^*$ is the 95%
+percentile interval of the replicates' maximisers.
+
+**Planted truth.** The panel has <<sz_days>> dates of <<sz_cells>> legs; the model sees information
+with logit standard deviation <<sz_info_sd>> that the market lacks. The rule enters a leg when model
+probability minus the all-in first-level ask exceeds <<sz_min_edge>>; deeper levels are no cheaper
+than the price it tested. With $\pi_i$ the true probability, the expected total for these entries
+and books is $\sum_i [\pi_i\,c_i(s) - x_i(s)]$, and its maximiser and return to zero are the planted
+values.
+
+**Result** on <<sz_entries>> entries over <<sz_dates>> dates:
+
+<<sz_table>>
+
+The in-sample maximiser $s^*$ is <<sz_s_star>> dollars, with interval <<sz_s_star_lo>> to
+<<sz_s_star_hi>> dollars; the planted maximiser, <<sz_s_star_true>> dollars, <<sz_true_position>>
+that interval. $s_{lb}$ is <<sz_s_lb>> dollars, <<sz_lb_position>> $s^*$.<<sz_lb_note>>
+<<sz_s0_sentence>> <<sz_s0_true_sentence>> The realised total at $s^*$ is the maximum over the grid
+on the same outcomes that chose $s^*$, so it is not an estimate of what that stake would earn on new
+data.
+
+![Realised, lower and expected total PnL against the stake per entry](figures/sizing.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

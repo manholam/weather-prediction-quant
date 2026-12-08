@@ -464,6 +464,45 @@ control uses 1,349 and 1,131 distinct legs.
 
 ![Gap per contract of the rule and the two controls in both panels](figures/control.png)
 
+### 6.5 How much to stake: a size curve on the depth ladder
+
+**Method.** Every entry gets the same stake $s$ in dollars and walks its own ask ladder of
+6 levels: level $k = 0, 1, \dots$ is priced at the ask plus $k$ times
+0.04 (capped at one minus the 0.01 tick), holds 50 contracts and
+costs its price times $1 + 0.02$ per contract. A stake larger than the whole book buys
+the book and no more. With $c_i(s)$ the contracts bought and $x_i(s)$ the cash spent by entry $i$,
+the realised total is $P(s) = \sum_i [c_i(s)\,y_i - x_i(s)]$, on a grid from 0 to 400 dollars
+in steps of 5. Two stakes are read from it: $s^*$, the smallest stake that maximises $P$
+(an in-sample maximiser), and $s_0$, the first stake above $s^*$ with $P \le 0$. Whole dates are then
+resampled 500 times, each replicate giving a whole curve. The lower curve is the
+0.05 quantile of the replicates at each stake (pointwise, not a simultaneous band), $s_{lb}$ is
+its smallest maximiser (also chosen on this sample), and the interval for $s^*$ is the 95%
+percentile interval of the replicates' maximisers.
+
+**Planted truth.** The panel has 400 dates of 6 legs; the model sees information
+with logit standard deviation 0.6 that the market lacks. The rule enters a leg when model
+probability minus the all-in first-level ask exceeds 0.03; deeper levels are no cheaper
+than the price it tested. With $\pi_i$ the true probability, the expected total for these entries
+and books is $\sum_i [\pi_i\,c_i(s) - x_i(s)]$, and its maximiser and return to zero are the planted
+values.
+
+**Result** on 790 entries over 354 dates:
+
+| Stake per entry | Dollars | Realised total PnL | Lower curve | Expected total PnL |
+|---|---|---|---|---|
+| $s^*$ (in-sample maximiser) | 55 | 3,720 | 1,191 | 4,975 |
+| $s_{lb}$ | 35 | 3,403 | 1,709 | 4,206 |
+| planted maximiser | 65 | 3,583 | 688 | 5,054 |
+
+The in-sample maximiser $s^*$ is 55 dollars, with interval 30 to
+75 dollars; the planted maximiser, 65 dollars, lies inside
+that interval. $s_{lb}$ is 35 dollars, below $s^*$.
+The realised curve is first back at or below zero, above its maximiser, at 125 dollars. The expected curve is first back at or below zero, above its maximiser, at 170 dollars. The realised total at $s^*$ is the maximum over the grid
+on the same outcomes that chose $s^*$, so it is not an estimate of what that stake would earn on new
+data.
+
+![Realised, lower and expected total PnL against the stake per entry](figures/sizing.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential
