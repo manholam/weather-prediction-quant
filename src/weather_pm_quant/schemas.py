@@ -184,3 +184,17 @@ __all__ = [
     "Observation",
     "Side",
 ]
+
+
+@dataclass(frozen=True)
+class BookLevel:
+    """One ask level of a binary-contract book: price in (0, 1) and size > 0 contracts."""
+
+    price: float
+    size: float
+
+    def __post_init__(self) -> None:
+        if not 0.0 < self.price < 1.0:
+            raise ValueError(f"price must be in (0, 1), got {self.price}")
+        if self.size <= 0.0:
+            raise ValueError(f"size must be positive, got {self.size}")
