@@ -116,6 +116,23 @@ def specs() -> list[MetricSpec]:
         out.append(
             MetricSpec(f"companion.multiplicity.{key}", "companion", ("multiplicity", key), atol)
         )
+    for panel, key, atol in (
+        ("planted", "delta_bs", 2e-3),
+        ("planted", "bss_mkt", 0.02),
+        ("planted", "slope_raw", 0.05),
+        ("planted", "slope_recal", 0.05),
+        ("planted", "slope_market", 0.05),
+        ("planted", "gain_vs_market_recal", 2e-3),
+        ("null", "gain_vs_market_recal", 2e-3),
+    ):
+        out.append(
+            MetricSpec(
+                f"companion.market_skill.{panel}.{key}",
+                "companion",
+                ("market_skill", panel, key),
+                atol,
+            )
+        )
     return out
 
 

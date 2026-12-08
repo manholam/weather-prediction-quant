@@ -240,6 +240,41 @@
    "value": 7.39,
    "atol": 1.0,
    "rtol": 0.0
+  },
+  "companion.market_skill.planted.delta_bs": {
+   "value": -0.000537,
+   "atol": 0.002,
+   "rtol": 0.0
+  },
+  "companion.market_skill.planted.bss_mkt": {
+   "value": -0.00252,
+   "atol": 0.02,
+   "rtol": 0.0
+  },
+  "companion.market_skill.planted.slope_raw": {
+   "value": 0.549469,
+   "atol": 0.05,
+   "rtol": 0.0
+  },
+  "companion.market_skill.planted.slope_recal": {
+   "value": 0.942402,
+   "atol": 0.05,
+   "rtol": 0.0
+  },
+  "companion.market_skill.planted.slope_market": {
+   "value": 0.956108,
+   "atol": 0.05,
+   "rtol": 0.0
+  },
+  "companion.market_skill.planted.gain_vs_market_recal": {
+   "value": 0.009405,
+   "atol": 0.002,
+   "rtol": 0.0
+  },
+  "companion.market_skill.null.gain_vs_market_recal": {
+   "value": -0.000236,
+   "atol": 0.002,
+   "rtol": 0.0
   }
  }
 }

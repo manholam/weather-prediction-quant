@@ -124,6 +124,7 @@ def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> d
         out[f"power_gap_{i}"] = f"{pc['exact_days'][i] - pc['days_to_target'][i]:.0f}"
         out[f"power_d_{i}"] = f"{d:g}"
     out.update(_multiplicity_values(comp["multiplicity"]))
+    out.update(_market_skill_values(comp["market_skill"]))
     return out
 
 
@@ -150,6 +151,39 @@ def _multiplicity_values(res: dict[str, Any]) -> dict[str, str]:
         out[f"mult_null_{stage}"] = f"{res['null_pass_mean'][i]:.2f}"
         out[f"mult_planted_{stage}"] = f"{res['planted_pass_mean'][i]:.2f}"
         out[f"mult_fwer_{stage}"] = f"{res['fwer_by_stage'][i]:.2f}"
+    return out
+
+
+def _zero_position(ci: list[float]) -> str:
+    """Where an interval lies relative to zero."""
+    if ci[0] > 0.0:
+        return "lies above zero"
+    return "lies below zero" if ci[1] < 0.0 else "includes zero"
+
+
+def _market_skill_values(res: dict[str, Any]) -> dict[str, str]:
+    """Placeholders of the skill-against-the-market demo (section 6.2)."""
+    out = {
+        "ms_info_sd": f"{res['info_sd_planted']:g}",
+        "ms_overconf": f"{res['overconfidence']:g}",
+        "ms_purge": f"{res['purge_days']}",
+        "ms_refit": f"{res['refit_every_days']}",
+        "ms_min_train": f"{res['min_train']}",
+        "ms_boot": f"{res['n_boot']:,}",
+        "ms_legs": f"{res['n_legs']:,}",
+        "ms_scored": f"{res['n_scored']:,}",
+        "ms_scored_dates": f"{res['n_scored_dates']:,}",
+        "ms_fits": f"{res['n_fits']}",
+        "ms_first_refit": f"{res['first_refit_day']}",
+    }
+    digits = {"delta_bs": 4, "gain_vs_market": 4, "gain_vs_market_recal": 4, "bss_mkt": 3}
+    digits |= {"slope_raw": 2, "slope_market": 2, "slope_recal": 2}
+    for panel in ("planted", "null"):
+        for key, d in digits.items():
+            lo, hi = res[panel][f"{key}_ci"]
+            out[f"ms_{panel}_{key}"] = f"{res[panel][key]:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
+        for key in ("delta_bs", "gain_vs_market_recal"):
+            out[f"ms_{panel}_{key}_zero"] = _zero_position(res[panel][f"{key}_ci"])
     return out
 
 

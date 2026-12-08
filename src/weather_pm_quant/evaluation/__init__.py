@@ -23,6 +23,15 @@ from weather_pm_quant.evaluation.lmsr import (
     lmsr_prices,
     simulate_lmsr,
 )
+from weather_pm_quant.evaluation.market_skill import (
+    FitWindow,
+    WalkForward,
+    brier_gain,
+    bss_vs_market,
+    fit_logistic,
+    reliability_slope,
+    walk_forward_recalibration,
+)
 from weather_pm_quant.evaluation.multiplicity import (
     benjamini_hochberg,
     empirical_max_null,
@@ -42,15 +51,20 @@ from weather_pm_quant.evaluation.scores import (
 __all__ = [
     "BootstrapResult",
     "DMResult",
+    "FitWindow",
     "LmsrSimulation",
     "MurphyDecomposition",
     "ReliabilityCurve",
+    "WalkForward",
     "benjamini_hochberg",
+    "brier_gain",
     "brier_score",
+    "bss_vs_market",
     "crps_gaussian",
     "date_cluster_bootstrap",
     "diebold_mariano",
     "empirical_max_null",
+    "fit_logistic",
     "hln_factor",
     "lmsr_cost",
     "lmsr_prices",
@@ -64,8 +78,10 @@ __all__ = [
     "pit_gaussian",
     "pit_histogram",
     "reliability_curve",
+    "reliability_slope",
     "simulate_lmsr",
     "standardise",
     "standardised_crps_gaussian",
+    "walk_forward_recalibration",
     "wilson_interval",
 ]

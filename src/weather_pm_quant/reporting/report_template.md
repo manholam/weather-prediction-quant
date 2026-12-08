@@ -251,6 +251,53 @@ family-wise level, $|t|$ > <<mult_bonf>>, rests on normal theory too and is like
 
 ![Mean null and planted cells passing each cumulative filter](figures/multiplicity.png)
 
+### 6.2 Skill against the market and walk-forward recalibration
+
+**Method.** With model probability $p$, market probability $\hat q$ and outcome $y$, the per-leg
+Brier gain of $p$ over $\hat q$ is $(\hat q - y)^2 - (p - y)^2$, with mean $\Delta BS$, and the skill
+score against the market is $1 - \sum (p - y)^2 / \sum (\hat q - y)^2$; positive values favour $p$.
+$\hat q$ is the panel's margin-free market probability, never the ask (the ask adds a half-spread to
+it and rounds to a tick). The reliability slope is $b$ in
+$\mathrm{logit}\,P(y=1) = a + b\,\mathrm{logit}\,p$; calibrated probabilities have $a = 0$ and
+$b = 1$. The recalibrated blend is the logistic regression of $y$ on $\mathrm{logit}\,p$ and
+$\mathrm{logit}\,\hat q$, and the recalibrated market the one on $\mathrm{logit}\,\hat q$ alone. Both
+are refitted every <<ms_refit>> days on an expanding window of legs settled at least <<ms_purge>>
+days before the refit date (a filter on the settlement date, not the entry date), with at least
+<<ms_min_train>> training legs, and are applied to the legs entered until the next refit date.
+
+**Planted truth.** The market observes a logit $m$; the outcome has probability
+$\sigma(m + u)$. The model reports $\sigma(<<ms_overconf>>\,(m + u + e))$ with noise $e$, so it is
+overconfident by construction. In the planted panel $u$ has standard deviation <<ms_info_sd>>:
+information the model sees and the market does not. In the null panel $u = 0$, so the market
+probability is the true probability and no forecast built from these inputs and past outcomes has a
+lower expected Brier score.
+
+**Result.** Each panel has <<ms_legs>> legs. The first fit is at day <<ms_first_refit>>, and
+<<ms_fits>> fits score <<ms_scored>> legs on <<ms_scored_dates>> dates; every row below uses those
+legs. Brackets are 95% percentile intervals from <<ms_boot>> date-clustered bootstrap replicates.
+The walk-forward fits are held fixed in the resampling, so the intervals leave out the noise of
+estimating them.
+
+| Quantity | Planted | Null |
+|---|---|---|
+| raw model $\Delta BS$ over market | <<ms_planted_delta_bs>> | <<ms_null_delta_bs>> |
+| raw model skill score against market | <<ms_planted_bss_mkt>> | <<ms_null_bss_mkt>> |
+| reliability slope, raw model | <<ms_planted_slope_raw>> | <<ms_null_slope_raw>> |
+| reliability slope, market | <<ms_planted_slope_market>> | <<ms_null_slope_market>> |
+| reliability slope, recalibrated blend | <<ms_planted_slope_recal>> | <<ms_null_slope_recal>> |
+| blend Brier gain over market | <<ms_planted_gain_vs_market>> | <<ms_null_gain_vs_market>> |
+| blend Brier gain over recalibrated market | <<ms_planted_gain_vs_market_recal>> | <<ms_null_gain_vs_market_recal>> |
+
+In the planted panel the interval for the raw model's $\Delta BS$ <<ms_planted_delta_bs_zero>>, and
+the interval for the blend's gain over the recalibrated market
+<<ms_planted_gain_vs_market_recal_zero>>. In the null panel the interval for the raw model's
+$\Delta BS$ <<ms_null_delta_bs_zero>>, and the interval for the blend's gain over the recalibrated
+market <<ms_null_gain_vs_market_recal_zero>>.
+The comparison with the recalibrated market separates what the model adds from what refitting the
+market price alone would give.
+
+![Reliability on the planted panel and the blend's Brier gains on both panels](figures/market_skill.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential
