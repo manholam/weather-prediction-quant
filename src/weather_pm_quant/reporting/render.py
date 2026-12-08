@@ -215,7 +215,7 @@ def _edge_identity_values(res: dict[str, Any]) -> dict[str, str]:
         out[f"ei_{panel}_entries"] = f"{r['n_entries']:,}"
         out[f"ei_{panel}_legs"] = f"{r['n_legs']:,}"
         out[f"ei_{panel}_dates"] = f"{r['n_dates']:,}"
-        for key in ("hit", "ask", "fee", "gap", "expected_gap", "max_expected_gap"):
+        for key in ("hit", "ask", "fee", "gap", "expected_gap", "max_expected_gap_all_legs"):
             out[f"ei_{panel}_{key}"] = f"{r[key]:.4f}"
         for key in ("mean_return", "gbar_over_qbar", "price_term", "jensen_term", "cov_term"):
             out[f"ei_{panel}_{key}"] = f"{r[key]:.4f}"

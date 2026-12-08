@@ -323,7 +323,7 @@ the panel's true probability. In the planted panel the model sees information wi
 <<ei_info_sd>> (on the logit scale) that the market does not. In the null panel it sees none: the
 market probability is the true one and the ask adds a 0.02 half-spread to it (rounded to a 0.01
 tick, capped at 0.99), so every leg has a negative expected gap and entries come from the model's
-noise alone. The largest expected gap among the null entries is <<ei_null_max_expected_gap>>.
+noise alone. The largest expected gap over all null legs is <<ei_null_max_expected_gap_all_legs>>.
 
 **Result**, with a 95% percentile interval for the gap from <<ei_boot>> date-clustered bootstrap
 replicates. The decomposition terms are point values without intervals.

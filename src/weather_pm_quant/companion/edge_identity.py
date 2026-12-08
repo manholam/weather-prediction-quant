@@ -54,7 +54,7 @@ def _panel(name: str, s: CompanionSettings) -> dict[str, Any]:
         "gap_ci": [boot.ci_low, boot.ci_high],
         "gap_se": boot.std_error,
         "expected_gap": float(expected.mean()),
-        "max_expected_gap": float(expected.max()),
+        "max_expected_gap_all_legs": float((panel.true_p - panel.ask - panel.fee()).max()),
         **asdict(per_dollar_decomposition(y, ask, fee)),
         "bins": hit_vs_ask_bins(y, ask, N_BINS),
     }
