@@ -437,5 +437,128 @@
     }
    ]
   }
+ },
+ "control": {
+  "n_boot": 500,
+  "n_days": 1000,
+  "cells_per_day": 6,
+  "min_edge": 0.03,
+  "fee_rate": 0.02,
+  "half_spread": 0.02,
+  "tick": 0.01,
+  "forecast_edge": {
+   "info_sd": 0.6,
+   "price_bias": 1.0,
+   "n_legs": 6000,
+   "strategy_n": 1918,
+   "strategy_n_dates": 904,
+   "strategy_hit": 0.606361,
+   "strategy_break_even": 0.526927,
+   "strategy_ask": 0.516595,
+   "strategy_gap": 0.079433,
+   "strategy_gap_ci": [
+    0.057607,
+    0.101569
+   ],
+   "strategy_expected_gap": 0.075356,
+   "favourite_n": 904,
+   "favourite_n_dates": 904,
+   "favourite_hit": 0.772124,
+   "favourite_break_even": 0.779939,
+   "favourite_ask": 0.764646,
+   "favourite_gap": -0.007815,
+   "favourite_gap_ci": [
+    -0.033794,
+    0.018872
+   ],
+   "favourite_expected_gap": -0.031287,
+   "matched_n": 1912,
+   "matched_n_dates": 903,
+   "matched_hit": 0.441423,
+   "matched_break_even": 0.531286,
+   "matched_ask": 0.520868,
+   "matched_gap": -0.089863,
+   "matched_gap_ci": [
+    -0.118827,
+    -0.063121
+   ],
+   "matched_expected_gap": -0.089788,
+   "diff_favourite": 0.082132,
+   "diff_favourite_ci": [
+    0.046687,
+    0.115579
+   ],
+   "diff_favourite_expected": 0.105226,
+   "diff_favourite_n_dates": 904,
+   "diff_matched": 0.163905,
+   "diff_matched_ci": [
+    0.132614,
+    0.198914
+   ],
+   "diff_matched_expected": 0.16383,
+   "diff_matched_n_dates": 903,
+   "n_unmatched": 6,
+   "n_matched_legs": 1349,
+   "matched_entry_ask": 0.516851,
+   "matched_abs_ask_distance": 0.098222,
+   "n_favourite_entries": 271
+  },
+  "price_edge": {
+   "info_sd": 0.0,
+   "price_bias": 0.6,
+   "n_legs": 6000,
+   "strategy_n": 1891,
+   "strategy_n_dates": 883,
+   "strategy_hit": 0.657324,
+   "strategy_break_even": 0.635372,
+   "strategy_ask": 0.622914,
+   "strategy_gap": 0.021952,
+   "strategy_gap_ci": [
+    0.000568,
+    0.040764
+   ],
+   "strategy_expected_gap": 0.019878,
+   "favourite_n": 883,
+   "favourite_n_dates": 883,
+   "favourite_hit": 0.778029,
+   "favourite_break_even": 0.717154,
+   "favourite_ask": 0.703092,
+   "favourite_gap": 0.060876,
+   "favourite_gap_ci": [
+    0.033923,
+    0.085743
+   ],
+   "favourite_expected_gap": 0.054593,
+   "matched_n": 1885,
+   "matched_n_dates": 882,
+   "matched_hit": 0.543236,
+   "matched_break_even": 0.558029,
+   "matched_ask": 0.547088,
+   "matched_gap": -0.014793,
+   "matched_gap_ci": [
+    -0.047229,
+    0.016367
+   ],
+   "matched_expected_gap": -0.015315,
+   "diff_favourite": -0.037835,
+   "diff_favourite_ci": [
+    -0.063164,
+    -0.012327
+   ],
+   "diff_favourite_expected": -0.035233,
+   "diff_favourite_n_dates": 883,
+   "diff_matched": 0.032698,
+   "diff_matched_ci": [
+    -0.001943,
+    0.069507
+   ],
+   "diff_matched_expected": 0.030338,
+   "diff_matched_n_dates": 882,
+   "n_unmatched": 6,
+   "n_matched_legs": 1131,
+   "matched_entry_ask": 0.622981,
+   "matched_abs_ask_distance": 0.098228,
+   "n_favourite_entries": 626
+  }
  }
 }

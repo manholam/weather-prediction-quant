@@ -373,6 +373,67 @@ entries would need more.
 
 ![Hit rate against mean ask by price quintile, planted and null panels](figures/edge_identity.png)
 
+### 6.4 Controls that choose by price: market favourite and price-matched legs
+
+**Method.** The rule buys a leg when model probability minus the all-in price $a + f$ exceeds
+<<ct_min_edge>>, with $f = <<ct_fee_rate>>\,a$. Two controls are built on the dates where it has at
+least one entry. The *market favourite* buys, once per date, the leg with the highest ask, whether or
+not the rule bought it. The *price-matched* control buys, for each entry, the leg of the same date
+that the rule did not buy and whose ask is nearest (ties go to the first leg; one leg can match
+several entries; an entry has no match when the rule bought every leg of its date). Neither control
+looks at outcomes. The model still decides which dates both trade and which legs are left to match.
+The gap of a leg is $g = y - a - f$, so zero is break-even: a hit rate equal to ask plus fee. Each
+leg set's gap is a mean over its legs. The paired difference is, date by date, the mean gap of the
+rule's entries minus the mean gap of the control's legs, averaged over dates with equal weight; it
+therefore need not equal the difference of the two gaps.
+
+**Planted truth.** Each panel has <<ct_days>> dates of <<ct_cells>> legs. The market observes a logit
+$m$, the outcome has probability $\pi = \sigma(m + u)$, and the ask is the market probability plus a
+<<ct_half_spread>> half-spread, rounded to a <<ct_tick>> tick and kept inside the price range. In
+`forecast_edge`, $u$ has standard deviation <<ct_info_sd>>, the model sees it and the market does
+not, and the market probability is calibrated given $m$. In `price_edge`, $u = 0$ and the market
+probability is $\sigma(<<ct_price_bias>>\,m)$, which underprices favourites and overprices long
+shots: the model has no information beyond what the price carries (up to tick rounding), so any
+expected profit comes from the price bias. The expected gap is the mean of $\pi - a - f$ over the
+chosen legs, and the expected difference is the paired statistic with $\pi$ in place of $y$.
+
+**Result**, with 95% percentile intervals from <<ct_boot>> date-clustered bootstrap replicates, not
+adjusted for the number of comparisons. The expected value lies inside the interval in
+<<ct_inside>> of the <<ct_checked>> rows of the two tables.
+
+<<ct_set_table>>
+
+<<ct_diff_table>>
+
+In `forecast_edge` the interval for the rule's gap <<ct_forecast_edge_strategy_zero>>, and the
+interval for the rule minus the price-matched control <<ct_forecast_edge_diff_matched_zero>>. The
+favourite's expected gap is <<ct_forecast_edge_favourite_expected>> and its interval
+<<ct_forecast_edge_favourite_zero>>. <<ct_forecast_favourite_note>> A leg picked by price alone has
+no expected advantage over a calibrated market and pays the half-spread and the fee; because the dates
+kept depend on the model, the favourite's expected gap need not equal minus those costs exactly. The
+price-matched legs are ones the rule passed over: where the model carries information, legs it rejects are worse
+on average than all legs at the same price. Their expected gap here is
+<<ct_forecast_edge_matched_expected>>, so the paired difference compares picked legs with
+passed-over legs, not with randomly chosen ones.
+
+In `price_edge` the interval for the favourite control's gap <<ct_price_edge_favourite_zero>>. <<ct_price_structure_note>> The interval for the rule's gap
+<<ct_price_edge_strategy_zero>>, and the interval for the rule minus the favourite
+<<ct_price_edge_diff_favourite_zero>>. <<ct_price_favourite_note>> The interval for the rule minus
+the price-matched control <<ct_price_edge_diff_matched_zero>>, and the expected difference is
+<<ct_price_edge_diff_matched_expected>>. <<ct_price_matched_note>> With <<ct_cells>> legs per date
+the match is coarse: matched entries have mean ask <<ct_price_edge_entry_ask>> and their matches
+<<ct_price_edge_match_ask>>, with a mean absolute distance of <<ct_price_edge_distance>>. At an equal
+ask an entry and a passed-over leg have the same expected gap in this panel (up to tick rounding and the price limits), so
+an expected difference comes from the unequal prices and not from information.
+
+**Coverage.** The favourite is also one of the rule's entries on <<ct_forecast_edge_favourite_entries>>
+of <<ct_forecast_edge_favourite_n>> dates in `forecast_edge` and on
+<<ct_price_edge_favourite_entries>> of <<ct_price_edge_favourite_n>> in `price_edge`. Entries without
+a price match number <<ct_forecast_edge_unmatched>> and <<ct_price_edge_unmatched>>; the matched
+control uses <<ct_forecast_edge_matched_legs>> and <<ct_price_edge_matched_legs>> distinct legs.
+
+![Gap per contract of the rule and the two controls in both panels](figures/control.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

@@ -310,6 +310,46 @@
    "value": 616.159575,
    "atol": 1.0,
    "rtol": 0.0
+  },
+  "companion.control.forecast_edge.strategy_gap": {
+   "value": 0.079433,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.forecast_edge.favourite_gap": {
+   "value": -0.007815,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.forecast_edge.matched_gap": {
+   "value": -0.089863,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.forecast_edge.diff_matched": {
+   "value": 0.163905,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.price_edge.strategy_gap": {
+   "value": 0.021952,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.price_edge.favourite_gap": {
+   "value": 0.060876,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.price_edge.matched_gap": {
+   "value": -0.014793,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.control.price_edge.diff_matched": {
+   "value": 0.032698,
+   "atol": 0.01,
+   "rtol": 0.0
   }
  }
 }

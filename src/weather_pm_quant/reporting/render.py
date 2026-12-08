@@ -126,6 +126,7 @@ def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> d
     out.update(_multiplicity_values(comp["multiplicity"]))
     out.update(_market_skill_values(comp["market_skill"]))
     out.update(_edge_identity_values(comp["edge_identity"]))
+    out.update(_control_values(comp["control"]))
     return out
 
 
@@ -245,6 +246,103 @@ def _edge_identity_values(res: dict[str, Any]) -> dict[str, str]:
         "expected gap is negative, and this sample does not separate the realised gap from zero."
         if lo <= 0.0 <= hi
         else ""
+    )
+    return out
+
+
+def _control_values(res: dict[str, Any]) -> dict[str, str]:
+    """Placeholders of the forecast-free controls demo (section 6.4)."""
+    out = {
+        "ct_days": f"{res['n_days']:,}",
+        "ct_cells": f"{res['cells_per_day']}",
+        "ct_boot": f"{res['n_boot']:,}",
+        "ct_min_edge": f"{res['min_edge']:g}",
+        "ct_fee_rate": f"{res['fee_rate']:g}",
+        "ct_half_spread": f"{res['half_spread']:g}",
+        "ct_tick": f"{res['tick']:g}",
+        "ct_info_sd": f"{res['forecast_edge']['info_sd']:g}",
+        "ct_price_bias": f"{res['price_edge']['price_bias']:g}",
+    }
+    sets = [
+        "| Panel | Leg set | Legs | Dates | Mean ask | Hit rate | Break-even | Gap "
+        "| 95% interval | Expected gap |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    diffs = [
+        "| Panel | Comparison | Dates | Mean difference | 95% interval | Expected difference |",
+        "|---|---|---|---|---|---|",
+    ]
+    inside = checked = 0
+
+    def interval(ci: list[float]) -> str:
+        return f"{ci[0]:.4f} to {ci[1]:.4f}"
+
+    for panel in ("forecast_edge", "price_edge"):
+        r = res[panel]
+        for key, label in (
+            ("strategy", "strategy"),
+            ("favourite", "market favourite"),
+            ("matched", "price-matched"),
+        ):
+            ci, expected = r[f"{key}_gap_ci"], r[f"{key}_expected_gap"]
+            inside += ci[0] <= expected <= ci[1]
+            checked += 1
+            sets.append(
+                f"| {panel} | {label} | {r[f'{key}_n']:,} | {r[f'{key}_n_dates']:,} "
+                f"| {r[f'{key}_ask']:.3f} | {r[f'{key}_hit']:.3f} "
+                f"| {r[f'{key}_break_even']:.3f} | {r[f'{key}_gap']:.4f} | {interval(ci)} "
+                f"| {expected:.4f} |"
+            )
+            out[f"ct_{panel}_{key}_n"] = f"{r[f'{key}_n']:,}"
+            out[f"ct_{panel}_{key}_expected"] = f"{expected:.4f}"
+            out[f"ct_{panel}_{key}_zero"] = _zero_position(ci)
+        for key, label in (("favourite", "market favourite"), ("matched", "price-matched")):
+            ci, expected = r[f"diff_{key}_ci"], r[f"diff_{key}_expected"]
+            inside += ci[0] <= expected <= ci[1]
+            checked += 1
+            diffs.append(
+                f"| {panel} | strategy minus {label} | {r[f'diff_{key}_n_dates']:,} "
+                f"| {r[f'diff_{key}']:.4f} | {interval(ci)} | {expected:.4f} |"
+            )
+            out[f"ct_{panel}_diff_{key}_expected"] = f"{expected:.4f}"
+            out[f"ct_{panel}_diff_{key}_zero"] = _zero_position(ci)
+        out[f"ct_{panel}_unmatched"] = f"{r['n_unmatched']:,}"
+        out[f"ct_{panel}_matched_legs"] = f"{r['n_matched_legs']:,}"
+        out[f"ct_{panel}_favourite_entries"] = f"{r['n_favourite_entries']:,}"
+        out[f"ct_{panel}_entry_ask"] = f"{r['matched_entry_ask']:.3f}"
+        out[f"ct_{panel}_match_ask"] = f"{r['matched_ask']:.3f}"
+        out[f"ct_{panel}_distance"] = f"{r['matched_abs_ask_distance']:.3f}"
+    out["ct_set_table"] = "\n".join(sets)
+    out["ct_diff_table"] = "\n".join(diffs)
+    out["ct_inside"] = f"{inside}"
+    out["ct_checked"] = f"{checked}"
+
+    fav = res["forecast_edge"]
+    lo, hi = fav["favourite_gap_ci"]
+    out["ct_forecast_favourite_note"] = (
+        "An interval that includes zero does not show that the favourite breaks even: its "
+        "expected gap is negative."
+        if lo <= 0.0 <= hi and fav["favourite_expected_gap"] < 0.0
+        else ""
+    )
+    price = res["price_edge"]
+    out["ct_price_structure_note"] = (
+        "Choosing by price alone, with no forecast, is enough to profit in this panel."
+        if price["favourite_gap_ci"][0] > 0.0
+        else ""
+    )
+    out["ct_price_favourite_note"] = (
+        "The negative difference is not an error: per contract, picking by price alone earned more "
+        "on these dates than the rule did. It does not say which earned more in total, since the "
+        "rule buys more contracts."
+        if price["diff_favourite_ci"][1] < 0.0 and price["strategy_n"] > price["favourite_n"]
+        else ""
+    )
+    lo, hi = price["diff_matched_ci"]
+    out["ct_price_matched_note"] = (
+        "An interval that includes zero does not show that the expected difference is zero."
+        if lo <= 0.0 <= hi
+        else "The interval excludes zero although the model has no information beyond the price."
     )
     return out
 

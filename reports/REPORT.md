@@ -389,6 +389,79 @@ entries would need more.
 
 ![Hit rate against mean ask by price quintile, planted and null panels](figures/edge_identity.png)
 
+### 6.4 Controls that choose by price: market favourite and price-matched legs
+
+**Method.** The rule buys a leg when model probability minus the all-in price $a + f$ exceeds
+0.03, with $f = 0.02\,a$. Two controls are built on the dates where it has at
+least one entry. The *market favourite* buys, once per date, the leg with the highest ask, whether or
+not the rule bought it. The *price-matched* control buys, for each entry, the leg of the same date
+that the rule did not buy and whose ask is nearest (ties go to the first leg; one leg can match
+several entries; an entry has no match when the rule bought every leg of its date). Neither control
+looks at outcomes. The model still decides which dates both trade and which legs are left to match.
+The gap of a leg is $g = y - a - f$, so zero is break-even: a hit rate equal to ask plus fee. Each
+leg set's gap is a mean over its legs. The paired difference is, date by date, the mean gap of the
+rule's entries minus the mean gap of the control's legs, averaged over dates with equal weight; it
+therefore need not equal the difference of the two gaps.
+
+**Planted truth.** Each panel has 1,000 dates of 6 legs. The market observes a logit
+$m$, the outcome has probability $\pi = \sigma(m + u)$, and the ask is the market probability plus a
+0.02 half-spread, rounded to a 0.01 tick and kept inside the price range. In
+`forecast_edge`, $u$ has standard deviation 0.6, the model sees it and the market does
+not, and the market probability is calibrated given $m$. In `price_edge`, $u = 0$ and the market
+probability is $\sigma(0.6\,m)$, which underprices favourites and overprices long
+shots: the model has no information beyond what the price carries (up to tick rounding), so any
+expected profit comes from the price bias. The expected gap is the mean of $\pi - a - f$ over the
+chosen legs, and the expected difference is the paired statistic with $\pi$ in place of $y$.
+
+**Result**, with 95% percentile intervals from 500 date-clustered bootstrap replicates, not
+adjusted for the number of comparisons. The expected value lies inside the interval in
+10 of the 10 rows of the two tables.
+
+| Panel | Leg set | Legs | Dates | Mean ask | Hit rate | Break-even | Gap | 95% interval | Expected gap |
+|---|---|---|---|---|---|---|---|---|---|
+| forecast_edge | strategy | 1,918 | 904 | 0.517 | 0.606 | 0.527 | 0.0794 | 0.0576 to 0.1016 | 0.0754 |
+| forecast_edge | market favourite | 904 | 904 | 0.765 | 0.772 | 0.780 | -0.0078 | -0.0338 to 0.0189 | -0.0313 |
+| forecast_edge | price-matched | 1,912 | 903 | 0.521 | 0.441 | 0.531 | -0.0899 | -0.1188 to -0.0631 | -0.0898 |
+| price_edge | strategy | 1,891 | 883 | 0.623 | 0.657 | 0.635 | 0.0220 | 0.0006 to 0.0408 | 0.0199 |
+| price_edge | market favourite | 883 | 883 | 0.703 | 0.778 | 0.717 | 0.0609 | 0.0339 to 0.0857 | 0.0546 |
+| price_edge | price-matched | 1,885 | 882 | 0.547 | 0.543 | 0.558 | -0.0148 | -0.0472 to 0.0164 | -0.0153 |
+
+| Panel | Comparison | Dates | Mean difference | 95% interval | Expected difference |
+|---|---|---|---|---|---|
+| forecast_edge | strategy minus market favourite | 904 | 0.0821 | 0.0467 to 0.1156 | 0.1052 |
+| forecast_edge | strategy minus price-matched | 903 | 0.1639 | 0.1326 to 0.1989 | 0.1638 |
+| price_edge | strategy minus market favourite | 883 | -0.0378 | -0.0632 to -0.0123 | -0.0352 |
+| price_edge | strategy minus price-matched | 882 | 0.0327 | -0.0019 to 0.0695 | 0.0303 |
+
+In `forecast_edge` the interval for the rule's gap lies above zero, and the
+interval for the rule minus the price-matched control lies above zero. The
+favourite's expected gap is -0.0313 and its interval
+includes zero. An interval that includes zero does not show that the favourite breaks even: its expected gap is negative. A leg picked by price alone has
+no expected advantage over a calibrated market and pays the half-spread and the fee; because the dates
+kept depend on the model, the favourite's expected gap need not equal minus those costs exactly. The
+price-matched legs are ones the rule passed over: where the model carries information, legs it rejects are worse
+on average than all legs at the same price. Their expected gap here is
+-0.0898, so the paired difference compares picked legs with
+passed-over legs, not with randomly chosen ones.
+
+In `price_edge` the interval for the favourite control's gap lies above zero. Choosing by price alone, with no forecast, is enough to profit in this panel. The interval for the rule's gap
+lies above zero, and the interval for the rule minus the favourite
+lies below zero. The negative difference is not an error: per contract, picking by price alone earned more on these dates than the rule did. It does not say which earned more in total, since the rule buys more contracts. The interval for the rule minus
+the price-matched control includes zero, and the expected difference is
+0.0303. An interval that includes zero does not show that the expected difference is zero. With 6 legs per date
+the match is coarse: matched entries have mean ask 0.623 and their matches
+0.547, with a mean absolute distance of 0.098. At an equal
+ask an entry and a passed-over leg have the same expected gap in this panel (up to tick rounding and the price limits), so
+an expected difference comes from the unequal prices and not from information.
+
+**Coverage.** The favourite is also one of the rule's entries on 271
+of 904 dates in `forecast_edge` and on
+626 of 883 in `price_edge`. Entries without
+a price match number 6 and 6; the matched
+control uses 1,349 and 1,131 distinct legs.
+
+![Gap per contract of the rule and the two controls in both panels](figures/control.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

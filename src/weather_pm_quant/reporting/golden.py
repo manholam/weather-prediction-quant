@@ -144,6 +144,10 @@ def specs() -> list[MetricSpec]:
     ):
         name = ".".join(("companion.edge_identity", *tail))
         out.append(MetricSpec(name, "companion", ("edge_identity", *tail), atol))
+    for scenario in ("forecast_edge", "price_edge"):
+        for key in ("strategy_gap", "favourite_gap", "matched_gap", "diff_matched"):
+            name = f"companion.control.{scenario}.{key}"
+            out.append(MetricSpec(name, "companion", ("control", scenario, key), 0.01))
     return out
 
 
