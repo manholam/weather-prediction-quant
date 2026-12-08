@@ -275,6 +275,41 @@
    "value": -0.000236,
    "atol": 0.002,
    "rtol": 0.0
+  },
+  "companion.edge_identity.planted.gap": {
+   "value": 0.071639,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.edge_identity.planted.expected_gap": {
+   "value": 0.086587,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.edge_identity.planted.mean_return": {
+   "value": 0.172969,
+   "atol": 0.02,
+   "rtol": 0.0
+  },
+  "companion.edge_identity.planted.jensen_term": {
+   "value": 0.022434,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.edge_identity.planted.cov_term": {
+   "value": 0.011903,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.edge_identity.null.gap": {
+   "value": -0.031945,
+   "atol": 0.01,
+   "rtol": 0.0
+  },
+  "companion.edge_identity.sample_size_example": {
+   "value": 616.159575,
+   "atol": 1.0,
+   "rtol": 0.0
   }
  }
 }

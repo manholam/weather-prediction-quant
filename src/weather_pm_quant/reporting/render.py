@@ -125,6 +125,7 @@ def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> d
         out[f"power_d_{i}"] = f"{d:g}"
     out.update(_multiplicity_values(comp["multiplicity"]))
     out.update(_market_skill_values(comp["market_skill"]))
+    out.update(_edge_identity_values(comp["edge_identity"]))
     return out
 
 
@@ -184,6 +185,67 @@ def _market_skill_values(res: dict[str, Any]) -> dict[str, str]:
             out[f"ms_{panel}_{key}"] = f"{res[panel][key]:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
         for key in ("delta_bs", "gain_vs_market_recal"):
             out[f"ms_{panel}_{key}_zero"] = _zero_position(res[panel][f"{key}_ci"])
+    return out
+
+
+def _interval_position(x: float, ci: list[float]) -> str:
+    """Where a value lies relative to an interval."""
+    if x < ci[0]:
+        return "lies below"
+    return "lies above" if x > ci[1] else "lies inside"
+
+
+def _edge_identity_values(res: dict[str, Any]) -> dict[str, str]:
+    """Placeholders of the edge-identity demo (section 6.3)."""
+    out = {
+        "ei_info_sd": f"{res['info_sd_planted']:g}",
+        "ei_min_edge": f"{res['min_edge']:g}",
+        "ei_fee_rate": f"{res['fee_rate']:g}",
+        "ei_boot": f"{res['n_boot']:,}",
+        "ei_pi0": f"{res['example_pi0']:.2f}",
+        "ei_delta": f"{res['example_delta']:.2f}",
+        "ei_sample_size": f"{res['sample_size_example']:.0f}",
+    }
+    rows = [
+        "| Panel | Price quintile | Entries | Mean ask | Break-even | Hit rate | 95% Wilson |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for panel in ("planted", "null"):
+        r = res[panel]
+        out[f"ei_{panel}_entries"] = f"{r['n_entries']:,}"
+        out[f"ei_{panel}_legs"] = f"{r['n_legs']:,}"
+        out[f"ei_{panel}_dates"] = f"{r['n_dates']:,}"
+        for key in ("hit", "ask", "fee", "gap", "expected_gap", "max_expected_gap"):
+            out[f"ei_{panel}_{key}"] = f"{r[key]:.4f}"
+        for key in ("mean_return", "gbar_over_qbar", "price_term", "jensen_term", "cov_term"):
+            out[f"ei_{panel}_{key}"] = f"{r[key]:.4f}"
+        out[f"ei_{panel}_gap_lo"] = f"{r['gap_ci'][0]:.4f}"
+        out[f"ei_{panel}_gap_hi"] = f"{r['gap_ci'][1]:.4f}"
+        out[f"ei_{panel}_gap_zero"] = _zero_position(r["gap_ci"])
+        out[f"ei_{panel}_expected_position"] = _interval_position(r["expected_gap"], r["gap_ci"])
+        above = below = points_above = 0
+        for k, b in enumerate(r["bins"], start=1):
+            even = b["mean_ask"] * (1.0 + res["fee_rate"])
+            above += b["wilson_lo"] > even
+            below += b["wilson_hi"] < even
+            points_above += b["hit"] > even
+            rows.append(
+                f"| {panel} | {k} | {b['n']} | {b['mean_ask']:.3f} | {even:.3f} "
+                f"| {b['hit']:.3f} | {b['wilson_lo']:.3f} to {b['wilson_hi']:.3f} |"
+            )
+        out[f"ei_{panel}_bins"] = f"{len(r['bins'])}"
+        out[f"ei_{panel}_bins_above"] = f"{above}"
+        out[f"ei_{panel}_bins_below"] = f"{below}"
+        out[f"ei_{panel}_bins_include"] = f"{len(r['bins']) - above - below}"
+        out[f"ei_{panel}_points_above"] = f"{points_above}"
+    out["ei_table"] = "\n".join(rows)
+    lo, hi = res["null"]["gap_ci"]
+    out["ei_null_gap_note"] = (
+        "An interval that includes zero does not show that these entries break even: their "
+        "expected gap is negative, and this sample does not separate the realised gap from zero."
+        if lo <= 0.0 <= hi
+        else ""
+    )
     return out
 
 

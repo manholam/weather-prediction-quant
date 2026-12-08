@@ -309,6 +309,86 @@ fixed, so the interval is not a calibration test of the method.
 
 ![Reliability on the planted panel and the blend's Brier gains on both panels](figures/market_skill.png)
 
+### 6.3 Hit rate against price: the edge identity
+
+**Method.** An entry buys one contract paying 1 on the event at ask $a$ with fee $f = 0.02\,a$.
+With outcome $y$ and gain $g = y - a - f$, the mean gain per contract satisfies an identity:
+$\bar g = \bar y - \bar a - \bar f$, hit rate minus mean ask minus mean fee. The break-even hit rate
+is therefore $\bar a + \bar f$. With $w = 1/a$, the mean return per dollar of ask price (the fee is
+paid on top) splits exactly as
+$\overline{g/a} = \bar g\,\bar w + \mathrm{cov}(g, w)$, with the population covariance, and
+$\bar g\,\bar w = \bar g/\bar a + \bar g\,(\bar w - 1/\bar a)$. The ratio $\bar g/\bar a$ is total
+gain over total ask spent when each entry buys one contract; $\overline{g/a}$ is the same quantity
+when each entry instead spends the same amount at the ask. By Jensen's inequality $\bar w \ge 1/\bar a$, so the Jensen
+term takes the sign of the mean gap. Entries are the legs where model probability minus $a + f$
+exceeds 0.03.
+
+**Planted truth.** The expected gap of the selected entries is the mean of $\pi - a - f$, with $\pi$
+the panel's true probability. In the planted panel the model sees information with standard deviation
+0.6 (on the logit scale) that the market does not. In the null panel it sees none: the
+market probability is the true one and the ask adds a 0.02 half-spread to it (rounded to a 0.01
+tick, capped at 0.99), so every leg has a negative expected gap and entries come from the model's
+noise alone. The largest expected gap among the null entries is -0.0186.
+
+**Result**, with a 95% percentile interval for the gap from 500 date-clustered bootstrap
+replicates. The decomposition terms are point values without intervals.
+
+| Quantity | Planted | Null |
+|---|---|---|
+| entries (of 2,400 legs) | 790 | 534 |
+| dates with an entry | 354 | 309 |
+| hit rate $\bar y$ | 0.5987 | 0.4569 |
+| mean ask $\bar a$ | 0.5168 | 0.4793 |
+| mean fee $\bar f$ | 0.0103 | 0.0096 |
+| gap $\bar g$ | 0.0716 | -0.0319 |
+| gap interval, low | 0.0417 | -0.0722 |
+| gap interval, high | 0.1040 | 0.0047 |
+| expected gap (planted truth) | 0.0866 | -0.0296 |
+| mean return per dollar of ask | 0.1730 | -0.0770 |
+| $\bar g/\bar a$ | 0.1386 | -0.0667 |
+| Jensen term | 0.0224 | -0.0115 |
+| price term $\bar g\,\bar w$ | 0.1611 | -0.0782 |
+| covariance term | 0.0119 | 0.0012 |
+
+In the planted panel the gap interval lies above zero and the expected gap
+lies inside it. In the null panel the gap interval includes zero and the
+expected gap lies inside it. An interval that includes zero does not show that these entries break even: their expected gap is negative, and this sample does not separate the realised gap from zero.
+
+**Hit rate by price.** Entries are cut at the quintiles of their ask (tied asks share a bin, so bin
+sizes differ). Break-even is the mean ask plus the mean fee of the bin.
+
+| Panel | Price quintile | Entries | Mean ask | Break-even | Hit rate | 95% Wilson |
+|---|---|---|---|---|---|---|
+| planted | 1 | 145 | 0.268 | 0.274 | 0.338 | 0.266 to 0.418 |
+| planted | 2 | 164 | 0.406 | 0.414 | 0.512 | 0.436 to 0.588 |
+| planted | 3 | 157 | 0.517 | 0.527 | 0.586 | 0.508 to 0.660 |
+| planted | 4 | 151 | 0.613 | 0.626 | 0.695 | 0.618 to 0.763 |
+| planted | 5 | 173 | 0.746 | 0.761 | 0.827 | 0.763 to 0.876 |
+| null | 1 | 105 | 0.244 | 0.249 | 0.238 | 0.167 to 0.328 |
+| null | 2 | 101 | 0.369 | 0.376 | 0.307 | 0.225 to 0.403 |
+| null | 3 | 105 | 0.470 | 0.479 | 0.419 | 0.329 to 0.515 |
+| null | 4 | 111 | 0.573 | 0.584 | 0.559 | 0.466 to 0.647 |
+| null | 5 | 112 | 0.716 | 0.730 | 0.732 | 0.643 to 0.805 |
+
+In the planted panel the Wilson interval lies wholly above break-even in 2 of
+5 bins, wholly below it in 0 and includes it in
+3. In the null panel the counts are 0 above,
+0 below and 5 including, and the hit rate itself is above
+break-even in 1 of 5 bins; since every null entry has a negative
+expected gap, such a point is sampling variation. The Wilson intervals treat entries as independent,
+which holds here because legs are drawn independently, also within a date; they are not adjusted for
+looking at several bins. A bin holds only part of the entries, so its interval is wider than one for
+all of them would be, and an interval that includes break-even does not show that the bin has no edge.
+
+**Sample size.** For a one-sided test of a hit rate against its break-even value $\pi_0$, the normal
+approximation gives
+$n = \left((z_{1-\alpha}\sqrt{\pi_0(1-\pi_0)} + z_{1-\beta}\sqrt{\pi_1(1-\pi_1)})/\delta\right)^2$
+with $\pi_1 = \pi_0 + \delta$. At an all-in price of $\pi_0$ = 0.50, a lift of $\delta$ = 0.05,
+$\alpha = 0.05$ and 80% power it is about 616 independent entries. Positively correlated
+entries would need more.
+
+![Hit rate against mean ask by price quintile, planted and null panels](figures/edge_identity.png)
+
 ## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential

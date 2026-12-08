@@ -312,5 +312,130 @@
     }
    }
   }
+ },
+ "edge_identity": {
+  "n_boot": 500,
+  "info_sd_planted": 0.6,
+  "fee_rate": 0.02,
+  "min_edge": 0.03,
+  "example_pi0": 0.5,
+  "example_delta": 0.05,
+  "sample_size_example": 616.159575,
+  "planted": {
+   "n_legs": 2400,
+   "n_entries": 790,
+   "n_dates": 354,
+   "hit": 0.598734,
+   "ask": 0.516759,
+   "fee": 0.010335,
+   "gap": 0.071639,
+   "gap_ci": [
+    0.041718,
+    0.104039
+   ],
+   "gap_se": 0.016504,
+   "expected_gap": 0.086587,
+   "max_expected_gap": 0.416091,
+   "mean_return": 0.172969,
+   "gbar_over_qbar": 0.138632,
+   "price_term": 0.161066,
+   "jensen_term": 0.022434,
+   "cov_term": 0.011903,
+   "bins": [
+    {
+     "n": 145,
+     "mean_ask": 0.268138,
+     "hit": 0.337931,
+     "wilson_lo": 0.266008,
+     "wilson_hi": 0.41822
+    },
+    {
+     "n": 164,
+     "mean_ask": 0.405915,
+     "hit": 0.512195,
+     "wilson_lo": 0.436294,
+     "wilson_hi": 0.587538
+    },
+    {
+     "n": 157,
+     "mean_ask": 0.516624,
+     "hit": 0.585987,
+     "wilson_lo": 0.507784,
+     "wilson_hi": 0.660083
+    },
+    {
+     "n": 151,
+     "mean_ask": 0.613444,
+     "hit": 0.695364,
+     "wilson_lo": 0.61786,
+     "wilson_hi": 0.763174
+    },
+    {
+     "n": 173,
+     "mean_ask": 0.745954,
+     "hit": 0.82659,
+     "wilson_lo": 0.763244,
+     "wilson_hi": 0.875746
+    }
+   ]
+  },
+  "null": {
+   "n_legs": 2400,
+   "n_entries": 534,
+   "n_dates": 309,
+   "hit": 0.456929,
+   "ask": 0.479288,
+   "fee": 0.009586,
+   "gap": -0.031945,
+   "gap_ci": [
+    -0.072168,
+    0.004659
+   ],
+   "gap_se": 0.019513,
+   "expected_gap": -0.029552,
+   "max_expected_gap": -0.018558,
+   "mean_return": -0.076981,
+   "gbar_over_qbar": -0.066652,
+   "price_term": -0.078175,
+   "jensen_term": -0.011523,
+   "cov_term": 0.001194,
+   "bins": [
+    {
+     "n": 105,
+     "mean_ask": 0.24381,
+     "hit": 0.238095,
+     "wilson_lo": 0.16679,
+     "wilson_hi": 0.327889
+    },
+    {
+     "n": 101,
+     "mean_ask": 0.368515,
+     "hit": 0.306931,
+     "wilson_lo": 0.225435,
+     "wilson_hi": 0.402575
+    },
+    {
+     "n": 105,
+     "mean_ask": 0.470095,
+     "hit": 0.419048,
+     "wilson_lo": 0.329165,
+     "wilson_hi": 0.514645
+    },
+    {
+     "n": 111,
+     "mean_ask": 0.572703,
+     "hit": 0.558559,
+     "wilson_lo": 0.465759,
+     "wilson_hi": 0.64744
+    },
+    {
+     "n": 112,
+     "mean_ask": 0.715982,
+     "hit": 0.732143,
+     "wilson_lo": 0.643434,
+     "wilson_hi": 0.805455
+    }
+   ]
+  }
  }
 }

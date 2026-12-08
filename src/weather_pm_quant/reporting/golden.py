@@ -133,6 +133,17 @@ def specs() -> list[MetricSpec]:
                 atol,
             )
         )
+    for tail, atol in (
+        (("planted", "gap"), 0.01),
+        (("planted", "expected_gap"), 0.01),
+        (("planted", "mean_return"), 0.02),
+        (("planted", "jensen_term"), 0.01),
+        (("planted", "cov_term"), 0.01),
+        (("null", "gap"), 0.01),
+        (("sample_size_example",), 1.0),
+    ):
+        name = ".".join(("companion.edge_identity", *tail))
+        out.append(MetricSpec(name, "companion", ("edge_identity", *tail), atol))
     return out
 
 
