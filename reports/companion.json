@@ -501,6 +501,7 @@
    "n_matched_legs": 1349,
    "matched_entry_ask": 0.516851,
    "matched_abs_ask_distance": 0.098222,
+   "matched_true_minus_market": -0.059387,
    "n_favourite_entries": 271
   },
   "price_edge": {
@@ -558,6 +559,7 @@
    "n_matched_legs": 1131,
    "matched_entry_ask": 0.622981,
    "matched_abs_ask_distance": 0.098228,
+   "matched_true_minus_market": 0.015695,
    "n_favourite_entries": 626
   }
  }

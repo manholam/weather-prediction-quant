@@ -312,6 +312,8 @@ def _control_values(res: dict[str, Any]) -> dict[str, str]:
         out[f"ct_{panel}_entry_ask"] = f"{r['matched_entry_ask']:.3f}"
         out[f"ct_{panel}_match_ask"] = f"{r['matched_ask']:.3f}"
         out[f"ct_{panel}_distance"] = f"{r['matched_abs_ask_distance']:.3f}"
+    shift = res["forecast_edge"]["matched_true_minus_market"]
+    out["ct_matched_shift"] = f"{shift:.4f}"
     out["ct_set_table"] = "\n".join(sets)
     out["ct_diff_table"] = "\n".join(diffs)
     out["ct_inside"] = f"{inside}"
@@ -333,9 +335,8 @@ def _control_values(res: dict[str, Any]) -> dict[str, str]:
     )
     out["ct_price_favourite_note"] = (
         "The negative difference is not an error: per contract, picking by price alone earned more "
-        "on these dates than the rule did. It does not say which earned more in total, since the "
-        "rule buys more contracts."
-        if price["diff_favourite_ci"][1] < 0.0 and price["strategy_n"] > price["favourite_n"]
+        "on these dates than the rule did."
+        if price["diff_favourite_ci"][1] < 0.0
         else ""
     )
     lo, hi = price["diff_matched_ci"]

@@ -407,12 +407,14 @@ adjusted for the number of comparisons. The expected value lies inside the inter
 
 In `forecast_edge` the interval for the rule's gap <<ct_forecast_edge_strategy_zero>>, and the
 interval for the rule minus the price-matched control <<ct_forecast_edge_diff_matched_zero>>. The
-favourite's expected gap is <<ct_forecast_edge_favourite_expected>> and its interval
-<<ct_forecast_edge_favourite_zero>>. <<ct_forecast_favourite_note>> A leg picked by price alone has
+favourite's expected gap is <<ct_forecast_edge_favourite_expected>>, and the interval for its realised
+gap <<ct_forecast_edge_favourite_zero>>. <<ct_forecast_favourite_note>> A leg picked by price alone has
 no expected advantage over a calibrated market and pays the half-spread and the fee; because the dates
 kept depend on the model, the favourite's expected gap need not equal minus those costs exactly. The
 price-matched legs are ones the rule passed over: where the model carries information, legs it rejects are worse
-on average than all legs at the same price. Their expected gap here is
+on average than all legs at the same price. For the matched legs here the mean of $\pi$ minus the
+market probability, which is zero in expectation over all legs at a price, is <<ct_matched_shift>>, and
+their expected gap is
 <<ct_forecast_edge_matched_expected>>, so the paired difference compares picked legs with
 passed-over legs, not with randomly chosen ones.
 

@@ -88,6 +88,7 @@ def _scenario(name: str, s: CompanionSettings) -> dict[str, Any]:
     out["n_matched_legs"] = int(np.unique(matched[found]).size)
     out["matched_entry_ask"] = float(panel.ask[entries[found]].mean())
     out["matched_abs_ask_distance"] = float(distance.mean())
+    out["matched_true_minus_market"] = float((panel.true_p - panel.market_p)[matched[found]].mean())
     out["n_favourite_entries"] = int(np.isin(favourite, entries).sum())
     return out
 

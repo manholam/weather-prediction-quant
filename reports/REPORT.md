@@ -435,18 +435,20 @@ adjusted for the number of comparisons. The expected value lies inside the inter
 
 In `forecast_edge` the interval for the rule's gap lies above zero, and the
 interval for the rule minus the price-matched control lies above zero. The
-favourite's expected gap is -0.0313 and its interval
-includes zero. An interval that includes zero does not show that the favourite breaks even: its expected gap is negative. A leg picked by price alone has
+favourite's expected gap is -0.0313, and the interval for its realised
+gap includes zero. An interval that includes zero does not show that the favourite breaks even: its expected gap is negative. A leg picked by price alone has
 no expected advantage over a calibrated market and pays the half-spread and the fee; because the dates
 kept depend on the model, the favourite's expected gap need not equal minus those costs exactly. The
 price-matched legs are ones the rule passed over: where the model carries information, legs it rejects are worse
-on average than all legs at the same price. Their expected gap here is
+on average than all legs at the same price. For the matched legs here the mean of $\pi$ minus the
+market probability, which is zero in expectation over all legs at a price, is -0.0594, and
+their expected gap is
 -0.0898, so the paired difference compares picked legs with
 passed-over legs, not with randomly chosen ones.
 
 In `price_edge` the interval for the favourite control's gap lies above zero. Choosing by price alone, with no forecast, is enough to profit in this panel. The interval for the rule's gap
 lies above zero, and the interval for the rule minus the favourite
-lies below zero. The negative difference is not an error: per contract, picking by price alone earned more on these dates than the rule did. It does not say which earned more in total, since the rule buys more contracts. The interval for the rule minus
+lies below zero. The negative difference is not an error: per contract, picking by price alone earned more on these dates than the rule did. The interval for the rule minus
 the price-matched control includes zero, and the expected difference is
 0.0303. An interval that includes zero does not show that the expected difference is zero. With 6 legs per date
 the match is coarse: matched entries have mean ask 0.623 and their matches
