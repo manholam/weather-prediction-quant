@@ -16,7 +16,7 @@ from weather_pm_quant.reporting.site import build_pages, pnl_grid, power_grid, w
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
-Results = tuple[dict[str, Any], dict[str, Any]]
+Results = tuple[dict[str, Any], dict[str, Any], dict[str, Any]]
 
 
 @pytest.fixture(scope="module")
@@ -50,8 +50,8 @@ class TestGolden:
 
     def test_golden_is_a_small_curated_subset(self) -> None:
         gold = json.loads((REPORTS / "golden_metrics.json").read_text())
-        assert 20 <= len(gold["metrics"]) <= 60
-        assert (REPORTS / "golden_metrics.json").stat().st_size < 10_000
+        assert 20 <= len(gold["metrics"]) <= 90
+        assert (REPORTS / "golden_metrics.json").stat().st_size < 20_000
 
 
 class TestReport:

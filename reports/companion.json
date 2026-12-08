@@ -1,0 +1,10 @@
+{
+ "settings": {
+  "n_boot": 500,
+  "seed": 7,
+  "mult_cells": 500,
+  "mult_planted": 10,
+  "mult_reps": 100,
+  "max_null_reps": 2000
+ }
+}

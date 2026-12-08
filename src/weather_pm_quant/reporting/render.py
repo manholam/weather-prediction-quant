@@ -1,7 +1,7 @@
-"""Render ``reports/REPORT.md`` from ``report_template.md`` and the two results files.
+"""Render ``reports/REPORT.md`` from ``report_template.md`` and the three results files.
 
-Every number in the report is substituted from ``forecast_skill.json`` and ``backtest.json``
-(placeholders look like ``<<name>>``), so the text cannot drift from the results.
+Every number in the report is substituted from ``forecast_skill.json``, ``backtest.json`` and
+``companion.json`` (placeholders look like ``<<name>>``), so the text cannot drift from the results.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def _narrower_pct(dm: dict[str, Any]) -> str:
     return f"{100 * (1 - dm['bootstrap_se_mean_diff'] / dm['hac_se_mean_diff']):.0f}"
 
 
-def values(skill: dict[str, Any], bt: dict[str, Any]) -> dict[str, str]:
+def values(skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any]) -> dict[str, str]:
     """Placeholder name to display string."""
     crps = skill["pooled_standardised_crps"]
     dm = skill["dm_test"]
@@ -123,13 +123,16 @@ def values(skill: dict[str, Any], bt: dict[str, Any]) -> dict[str, str]:
         out[f"power_se_{i}"] = f"{pc['days_se'][i]:.0f}"
         out[f"power_gap_{i}"] = f"{pc['exact_days'][i] - pc['days_to_target'][i]:.0f}"
         out[f"power_d_{i}"] = f"{d:g}"
+    # Companion placeholders are added by the demo tasks (``comp`` is the companion.json content).
     return out
 
 
-def render(skill: dict[str, Any], bt: dict[str, Any], template: str | None = None) -> str:
+def render(
+    skill: dict[str, Any], bt: dict[str, Any], comp: dict[str, Any], template: str | None = None
+) -> str:
     """The report text for the given results."""
     text = TEMPLATE.read_text() if template is None else template
-    vals = values(skill, bt)
+    vals = values(skill, bt, comp)
     missing = sorted(set(_PLACEHOLDER.findall(text)) - set(vals))
     if missing:
         raise KeyError(f"template placeholders without a value: {missing}")
@@ -139,8 +142,9 @@ def render(skill: dict[str, Any], bt: dict[str, Any], template: str | None = Non
 def write_report(reports: Path = REPORTS) -> Path:
     skill = json.loads((reports / "forecast_skill.json").read_text())
     bt = json.loads((reports / "backtest.json").read_text())
+    comp = json.loads((reports / "companion.json").read_text())
     path = reports / "REPORT.md"
-    path.write_text(render(skill, bt))
+    path.write_text(render(skill, bt, comp))
     return path
 
 

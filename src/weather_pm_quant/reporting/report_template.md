@@ -200,12 +200,17 @@ The simulation is a check on the size and power of the implemented test; agreeme
 exact calculation is the point, not new information. The interactive version of these grids is
 `site/index.html`.
 
-## 6. LMSR and the logarithmic score
+## 6. Companion demos for the paper
+
+Synthetic demonstrations that accompany the working paper *Edge or Noise at Small n*. Each
+subsection below states its method, the planted truth and the result with its interval.
+
+## 7. LMSR and the logarithmic score
 
 `docs/theory/lmsr_log_score.md` shows that the LMSR cost function of Hanson (2003) is a sequential
 logarithmic scoring rule, and a simulation reproduces the cost identity to numerical precision.
 
-## 7. Reproducing
+## 8. Reproducing
 
 `make demo` runs offline from the committed sample: the forecast skill study, the backtest studies,
 the figures, the interactive-page grids, this report and a check of a curated metric subset
@@ -213,7 +218,7 @@ the figures, the interactive-page grids, this report and a check of a curated me
 the bootstrap and power-curve steps are timed separately by `make bench`. All seeds are fixed, so
 reruns reproduce the committed outputs.
 
-## 8. Limitations
+## 9. Limitations
 
 - **Archive fidelity.** The Previous-Runs archive is reconstructed by Open-Meteo. Its day-ahead
   values were not compared with forecasts fetched live, so their fidelity to what a live fetch

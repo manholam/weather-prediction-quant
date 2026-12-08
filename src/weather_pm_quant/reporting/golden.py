@@ -2,8 +2,8 @@
 
 ``reports/golden_metrics.json`` holds, for each metric, the reference value and its own absolute
 and relative tolerance (Monte Carlo quantities get wider bands than closed-form ones). The check
-compares metrics extracted from ``forecast_skill.json`` and ``backtest.json`` with the golden
-values; it is not a hash of the output files.
+compares metrics extracted from ``forecast_skill.json``, ``backtest.json`` and
+``companion.json`` with the golden values; it is not a hash of the output files.
 
 ``python -m weather_pm_quant.reporting.golden write`` regenerates the golden file from the current
 reports; ``... check`` (the default) exits non-zero on any deviation.
@@ -29,7 +29,7 @@ class MetricSpec:
     """One metric: where it lives in a results file and how closely it must match."""
 
     name: str
-    source: str  # "skill" or "backtest"
+    source: str  # "skill", "backtest" or "companion"
     path: Path_
     atol: float
     rtol: float = 0.0
@@ -114,15 +114,19 @@ def _lookup(node: Any, path: Path_) -> float:
     return float(node)
 
 
-def extract_metrics(skill: dict[str, Any], backtest: dict[str, Any]) -> dict[str, float]:
-    """The curated metrics, by name, from the two results dictionaries."""
-    sources = {"skill": skill, "backtest": backtest}
+def extract_metrics(
+    skill: dict[str, Any], backtest: dict[str, Any], companion: dict[str, Any]
+) -> dict[str, float]:
+    """The curated metrics, by name, from the three results dictionaries."""
+    sources = {"skill": skill, "backtest": backtest, "companion": companion}
     return {s.name: _lookup(sources[s.source], s.path) for s in specs()}
 
 
-def build_golden(skill: dict[str, Any], backtest: dict[str, Any]) -> dict[str, Any]:
+def build_golden(
+    skill: dict[str, Any], backtest: dict[str, Any], companion: dict[str, Any]
+) -> dict[str, Any]:
     """Golden-file content: value and tolerances for every curated metric."""
-    values = extract_metrics(skill, backtest)
+    values = extract_metrics(skill, backtest, companion)
     return {
         "note": "curated headline metrics; pass when |actual - value| <= atol + rtol * |value|",
         "metrics": {
@@ -151,26 +155,27 @@ def compare(actual: dict[str, float], golden: dict[str, Any]) -> list[str]:
     return problems
 
 
-def load_reports(reports: Path = REPORTS) -> tuple[dict[str, Any], dict[str, Any]]:
-    """The two results files as dictionaries."""
+def load_reports(
+    reports: Path = REPORTS,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """The three results files as dictionaries."""
     skill = json.loads((reports / "forecast_skill.json").read_text())
     backtest = json.loads((reports / "backtest.json").read_text())
-    return skill, backtest
+    companion = json.loads((reports / "companion.json").read_text())
+    return skill, backtest, companion
 
 
 def check(reports: Path = REPORTS) -> list[str]:
     """Compare the results under ``reports`` with ``reports/golden_metrics.json``."""
-    skill, backtest = load_reports(reports)
     golden = json.loads((reports / "golden_metrics.json").read_text())
-    return compare(extract_metrics(skill, backtest), golden)
+    return compare(extract_metrics(*load_reports(reports)), golden)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     mode = args[0] if args else "check"
     if mode == "write":
-        skill, backtest = load_reports()
-        GOLDEN_PATH.write_text(json.dumps(build_golden(skill, backtest), indent=1) + "\n")
+        GOLDEN_PATH.write_text(json.dumps(build_golden(*load_reports()), indent=1) + "\n")
         print(f"wrote {GOLDEN_PATH}")
         return 0
     problems = check()

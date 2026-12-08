@@ -175,17 +175,6 @@ class Fill:
         return self.price * self.size
 
 
-__all__ = [
-    "Bucket",
-    "BucketQuote",
-    "Fill",
-    "Forecast",
-    "MarketSnapshot",
-    "Observation",
-    "Side",
-]
-
-
 @dataclass(frozen=True)
 class BookLevel:
     """One ask level of a binary-contract book: price in (0, 1) and size > 0 contracts."""
@@ -198,3 +187,15 @@ class BookLevel:
             raise ValueError(f"price must be in (0, 1), got {self.price}")
         if self.size <= 0.0:
             raise ValueError(f"size must be positive, got {self.size}")
+
+
+__all__ = [
+    "BookLevel",
+    "Bucket",
+    "BucketQuote",
+    "Fill",
+    "Forecast",
+    "MarketSnapshot",
+    "Observation",
+    "Side",
+]
