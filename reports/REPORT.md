@@ -99,7 +99,7 @@ correction; 95% HAC interval for the mean difference -0.050 to -0.030 (EMOS minu
 Dates are serially dependent, so the p-value (p < 0.001) is asymptotic and indicative only.
 
 With $d_t$ the daily loss difference (EMOS minus raw), the Diebold-Mariano statistic is
-$\bar d / \sqrt{\widehat{V}(\bar d)}$ with a Newey-West long-run variance $\widehat{V}$ (lag rule
+$\bar d / \sqrt{\widehat{V}/n}$, with $\widehat{V}$ the Newey-West long-run variance of $d_t$ (lag rule
 $\lfloor 4 (n/100)^{2/9} \rfloor$) and the Harvey-Leybourne-Newbold small-sample correction,
 compared with a Student-$t$ distribution. The interval uses the same lags and small-sample scaling
 with a Student-$t$ quantile. A date-clustered bootstrap (2,000 resamples) resamples
@@ -460,9 +460,11 @@ In `price_edge` the interval for the favourite control's gap lies above zero. Ch
 lies above zero, and the interval for the rule minus the favourite
 lies below zero. The negative difference is not an error: per contract, picking by price alone earned more on these dates than the rule did. The interval for the rule minus
 the price-matched control includes zero, and the expected difference is
-0.0303. An interval that includes zero does not show that the expected difference is zero. With 6 legs per date
-the match is coarse: matched entries have mean ask 0.623 and their matches
-0.547, with a mean absolute distance of 0.098. At an equal
+0.0303. An interval that includes zero does not show that the expected difference is zero. The rule buys the dearer legs
+here: matched entries have mean ask 0.623 and their matches
+0.547 (mean absolute distance 0.098, with 6 legs
+per date to choose from). The model's logit is steeper than the market's biased one, so it favours
+favourites, and the nearest leg it passed over is usually cheaper. At an equal
 ask an entry and a passed-over leg have the same expected gap in this panel (up to tick rounding and the price limits), so
 an expected difference comes from the unequal prices and not from information.
 
@@ -631,8 +633,12 @@ committed outputs.
   independent-date bootstrap ignores.
 - **Simulated books.** The generator parameters (sigma, overround, spread, fee, depth) and the
   nowcast weight $w$ are round numbers, not estimates from a venue. The leak is one specific
-  mechanism: a same-day revision picked up by a date-only join. The strategy sees only level-1
-  quotes and its fills do not move the book.
+  mechanism: a same-day revision picked up by a date-only join. The bucket-book replay sees only
+  level-1 quotes and its fills do not move the book.
+- **Companion leg panel.** Its parameters are illustrative round numbers. Legs are drawn
+  independently, also within a date, so the date-clustered intervals are not stressed by
+  within-date dependence. Ladders are static, with equal size at every level, and are not refilled
+  or moved by the demo's own orders. Book age separates stale from fresh books exactly.
 - **Edge detection.** The detection statistic uses realised outcomes. The $\delta$ = 0.15 power
   estimate is limited by the grid and by Monte Carlo noise (about 18 days at one
   standard error).
