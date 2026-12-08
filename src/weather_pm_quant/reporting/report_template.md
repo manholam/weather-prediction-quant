@@ -243,10 +243,10 @@ The hurdle $\sqrt{2 \ln M}$ = <<mult_hurdle>> is the leading-order (asymptotic) 
 of $M$ noise statistics, not a 5% test. For independent standard normals the chance that any $|z|$ exceeds
 it is <<mult_fwer>> analytically and <<mult_fwer_emp>> in <<mult_max_reps>> simulated draws (95%
 Wilson interval <<mult_fwer_emp_lo>> to <<mult_fwer_emp_hi>>). That figure is two-sided over all
-$M$ cells. The table counts null cells only, and its last two rows also require $t > 0$ (the first
-two are two-sided), so those rows are a different quantity. Cell $t$ statistics are studentised
-binomial counts, not normals, and exceed the hurdle more often than normal theory predicts, which
-explains much of the <<mult_fwer_wilson>> in the last two rows. The Bonferroni threshold for a 5%
+$M$ cells. The table's false-pass columns count null cells only, and its last two rows also require
+$t > 0$ (the first two are two-sided), so those rows are a different quantity. Cell $t$ statistics are studentised
+binomial counts, not normals, and exceed the hurdle more often than normal theory predicts. This
+heavier tail lifts the chance of any null pass in the last two rows above the normal-theory value. The Bonferroni threshold for a 5%
 family-wise level, $|t|$ > <<mult_bonf>>, rests on normal theory too and is likewise nominal.
 
 ![Mean null and planted cells passing each cumulative filter](figures/multiplicity.png)
