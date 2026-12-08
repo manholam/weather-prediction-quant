@@ -7,9 +7,7 @@ from collections.abc import Sequence
 from weather_pm_quant.schemas import BookLevel
 
 
-def walk_ladder(
-    levels: Sequence[BookLevel], stake: float, fee_rate: float
-) -> tuple[float, float]:
+def walk_ladder(levels: Sequence[BookLevel], stake: float, fee_rate: float) -> tuple[float, float]:
     """Contracts bought and cash spent (fee included) for ``stake`` dollars.
 
     Buys level by level at ``price * (1 + fee_rate)`` per contract. A stake larger than the whole
