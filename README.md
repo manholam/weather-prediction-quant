@@ -5,7 +5,7 @@
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/manholam/weather-prediction-quant)
 ![python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![licence MIT](https://img.shields.io/badge/licence-MIT-green)
-![tests](https://img.shields.io/badge/tests-373%20passed-brightgreen)
+![tests](https://img.shields.io/badge/tests-374%20passed-brightgreen)
 ![coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)
 <!-- badges:end -->
 
