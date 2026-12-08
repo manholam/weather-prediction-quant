@@ -12,7 +12,7 @@ import pytest
 from weather_pm_quant.companion.registry import CompanionSettings, Demo
 from weather_pm_quant.reporting import bench, golden
 from weather_pm_quant.reporting.bench import DEMO_BUDGET_S, STEP_BUDGET_S, run_benchmark
-from weather_pm_quant.reporting.render import render, values
+from weather_pm_quant.reporting.render import _p_text, render, values
 from weather_pm_quant.reporting.site import build_pages, pnl_grid, power_grid, write_grids
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +70,17 @@ class TestReport:
         v = values(*results)
         assert v["crps_emos"] == f"{results[0]['pooled_standardised_crps']['emos']:.3f}"
         assert v["fpr_pct"] == f"{100 * results[1]['null_fpr']['rate']:.1f}"
+
+    def test_p_text_floor(self) -> None:
+        assert _p_text(2e-14) == "p < 0.001"
+        assert _p_text(0.0123) == "p = 0.012"
+
+    def test_pre_specified_is_qualified(self, results: Results) -> None:
+        text = " ".join(render(*results).split())
+        hits = [m.start() for m in re.finditer("pre-specified", text)]
+        assert hits
+        for i in hits:
+            assert "no external registry" in text[max(0, i - 200) : i + 200], text[i : i + 80]
 
     def test_figures_referenced_by_the_report_exist(self) -> None:
         text = (REPORTS / "REPORT.md").read_text()

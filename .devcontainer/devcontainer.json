@@ -1,5 +1,5 @@
 {
-  "name": "weather-prediction-market-quant",
+  "name": "weather-prediction-quant",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "postCreateCommand": "pip install uv==0.9.21 && uv sync --locked && make demo",
   "customizations": {

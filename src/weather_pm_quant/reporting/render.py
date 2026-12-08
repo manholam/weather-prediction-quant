@@ -7,7 +7,6 @@ Every number in the report is substituted from ``forecast_skill.json``, ``backte
 from __future__ import annotations
 
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -22,10 +21,10 @@ _PLACEHOLDER = re.compile(r"<<([a-z0-9_]+)>>")
 
 
 def _p_text(x: float) -> str:
-    """A p-value to one order of magnitude, e.g. ``p < 1e-10`` (three places if >= 0.001)."""
+    """A p-value to three places, floored at ``p < 0.001``."""
     if x >= 1e-3:
         return f"p = {x:.3f}"
-    return f"p < 1e-{min(10, math.ceil(-math.log10(x)) - 1)}"
+    return "p < 0.001"
 
 
 def _pct(x: float, bankroll: float) -> str:

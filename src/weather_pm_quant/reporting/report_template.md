@@ -8,7 +8,8 @@ The thesis is that a research pipeline should be validated where the answer is k
 trusted where it is not. Two parts follow from that:
 
 1. **Forecast skill** is measured on real data: NOAA station observations against a public numerical
-   weather prediction (NWP) product, out of sample, with one pre-specified significance test.
+   weather prediction (NWP) product, out of sample, with one pre-specified significance test
+   (fixed before the run; self-declared, no external registry).
 2. **Market logic** (de-vigging, implied distributions, causal replay, fills, sizing, edge
    detection) is measured on simulated order books in which the true probabilities and the size of
    any planted edge are known, so each component has an answer to be checked against.
@@ -19,8 +20,11 @@ trusted where it is not. Two parts follow from that:
   lowers the pooled standardised CRPS to <<crps_emos>> from <<crps_raw>> for the uncorrected raw
   NWP forecast (no bias or spread calibration) and <<crps_clim>> for climatology: a relative skill
   (CRPSS) of <<crpss_raw>>% against raw NWP and <<crpss_clim>>% against climatology. The
-  pre-specified Diebold-Mariano test gives a statistic of <<dm_stat>> (<<dm_p>>); the 95%
-  Newey-West interval for the difference is <<dm_ci_lo>> to <<dm_ci_hi>>.
+  pre-specified Diebold-Mariano test of EMOS against raw NWP
+  (fixed before the run; self-declared, no external registry) gives statistic <<dm_stat>>,
+  Newey-West variance (<<dm_lags>> lags) with the Harvey-Leybourne-Newbold correction; 95% HAC
+  interval for the mean difference <<dm_ci_lo>> to <<dm_ci_hi>> (EMOS minus raw). Dates are serially
+  dependent, so the p-value (<<dm_p>>) is asymptotic and indicative only.
 - The as-of guard removes a planted look-ahead leak. The negative control comes first: on null
   data (no edge in the books) the guarded replay earns <<pct_null_guarded_mid>>% of the daily
   bankroll per day at the midpoint (<<fills_null_guarded_mid>> fills, t = <<t_null_guarded_mid>>)
@@ -86,14 +90,17 @@ For scale: a perfectly calibrated Gaussian climatology has expected CRPS $\sigma
 is $1/\sqrt{\pi} \approx 0.564$ in this standardised unit, so the trailing-window climatology
 (<<crps_clim>>) is a reasonable baseline rather than a straw man.
 
-The one pre-specified test compares EMOS with raw NWP on the per-date pooled series. With
-$d_t$ the daily loss difference (EMOS minus raw), the Diebold-Mariano statistic is
-$\bar d / \sqrt{\widehat{V}(\bar d)}$ with a Newey-West long-run variance (<<dm_lags>> lags,
+The one pre-specified test (fixed before the run; self-declared, no external registry) compares EMOS
+with raw NWP on the per-date pooled series. EMOS lowers the mean loss by <<dm_diff_abs>>:
+statistic <<dm_stat>>, Newey-West variance (<<dm_lags>> lags) with the Harvey-Leybourne-Newbold
+correction; 95% HAC interval for the mean difference <<dm_ci_lo>> to <<dm_ci_hi>> (EMOS minus raw).
+Dates are serially dependent, so the p-value (<<dm_p>>) is asymptotic and indicative only.
+
+With $d_t$ the daily loss difference (EMOS minus raw), the Diebold-Mariano statistic is
+$\bar d / \sqrt{\widehat{V}(\bar d)}$ with a Newey-West long-run variance $\widehat{V}$ (lag rule
 $\lfloor 4 (n/100)^{2/9} \rfloor$) and the Harvey-Leybourne-Newbold small-sample correction,
-compared with a Student-$t$ distribution. EMOS lowers the mean loss by <<dm_diff_abs>>; the
-statistic is <<dm_stat>> and <<dm_p>>. The 95% interval for the difference is the matching
-Newey-West interval (same <<dm_lags>> lags and small-sample scaling, Student-$t$ quantile):
-<<dm_ci_lo>> to <<dm_ci_hi>>. A date-clustered bootstrap (<<n_boot_skill>> resamples) resamples
+compared with a Student-$t$ distribution. The interval uses the same lags and small-sample scaling
+with a Student-$t$ quantile. A date-clustered bootstrap (<<n_boot_skill>> resamples) resamples
 dates independently and so ignores serial correlation of the daily differences; its interval
 (<<dm_boot_lo>> to <<dm_boot_hi>>) is about <<dm_boot_narrower_pct>>% narrower, and is kept in
 `reports/forecast_skill.json` only as a comparison.

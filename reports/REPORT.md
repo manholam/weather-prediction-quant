@@ -8,7 +8,8 @@ The thesis is that a research pipeline should be validated where the answer is k
 trusted where it is not. Two parts follow from that:
 
 1. **Forecast skill** is measured on real data: NOAA station observations against a public numerical
-   weather prediction (NWP) product, out of sample, with one pre-specified significance test.
+   weather prediction (NWP) product, out of sample, with one pre-specified significance test
+   (fixed before the run; self-declared, no external registry).
 2. **Market logic** (de-vigging, implied distributions, causal replay, fills, sizing, edge
    detection) is measured on simulated order books in which the true probabilities and the size of
    any planted edge are known, so each component has an answer to be checked against.
@@ -19,8 +20,11 @@ trusted where it is not. Two parts follow from that:
   lowers the pooled standardised CRPS to 0.215 from 0.255 for the uncorrected raw
   NWP forecast (no bias or spread calibration) and 0.630 for climatology: a relative skill
   (CRPSS) of 15.8% against raw NWP and 65.9% against climatology. The
-  pre-specified Diebold-Mariano test gives a statistic of -7.79 (p < 1e-10); the 95%
-  Newey-West interval for the difference is -0.050 to -0.030.
+  pre-specified Diebold-Mariano test of EMOS against raw NWP
+  (fixed before the run; self-declared, no external registry) gives statistic -7.79,
+  Newey-West variance (6 lags) with the Harvey-Leybourne-Newbold correction; 95% HAC
+  interval for the mean difference -0.050 to -0.030 (EMOS minus raw). Dates are serially
+  dependent, so the p-value (p < 0.001) is asymptotic and indicative only.
 - The as-of guard removes a planted look-ahead leak. The negative control comes first: on null
   data (no edge in the books) the guarded replay earns 0.004% of the daily
   bankroll per day at the midpoint (64 fills, t = 0.7)
@@ -86,14 +90,17 @@ For scale: a perfectly calibrated Gaussian climatology has expected CRPS $\sigma
 is $1/\sqrt{\pi} \approx 0.564$ in this standardised unit, so the trailing-window climatology
 (0.630) is a reasonable baseline rather than a straw man.
 
-The one pre-specified test compares EMOS with raw NWP on the per-date pooled series. With
-$d_t$ the daily loss difference (EMOS minus raw), the Diebold-Mariano statistic is
-$\bar d / \sqrt{\widehat{V}(\bar d)}$ with a Newey-West long-run variance (6 lags,
+The one pre-specified test (fixed before the run; self-declared, no external registry) compares EMOS
+with raw NWP on the per-date pooled series. EMOS lowers the mean loss by 0.040:
+statistic -7.79, Newey-West variance (6 lags) with the Harvey-Leybourne-Newbold
+correction; 95% HAC interval for the mean difference -0.050 to -0.030 (EMOS minus raw).
+Dates are serially dependent, so the p-value (p < 0.001) is asymptotic and indicative only.
+
+With $d_t$ the daily loss difference (EMOS minus raw), the Diebold-Mariano statistic is
+$\bar d / \sqrt{\widehat{V}(\bar d)}$ with a Newey-West long-run variance $\widehat{V}$ (lag rule
 $\lfloor 4 (n/100)^{2/9} \rfloor$) and the Harvey-Leybourne-Newbold small-sample correction,
-compared with a Student-$t$ distribution. EMOS lowers the mean loss by 0.040; the
-statistic is -7.79 and p < 1e-10. The 95% interval for the difference is the matching
-Newey-West interval (same 6 lags and small-sample scaling, Student-$t$ quantile):
--0.050 to -0.030. A date-clustered bootstrap (2,000 resamples) resamples
+compared with a Student-$t$ distribution. The interval uses the same lags and small-sample scaling
+with a Student-$t$ quantile. A date-clustered bootstrap (2,000 resamples) resamples
 dates independently and so ignores serial correlation of the daily differences; its interval
 (-0.046 to -0.034) is about 40% narrower, and is kept in
 `reports/forecast_skill.json` only as a comparison.
