@@ -18,6 +18,9 @@ from weather_pm_quant.schemas import BookLevel
 
 Floats = NDArray[np.float64]
 
+# Coverage level of the percentile interval of the resampled maximiser (illustrative).
+CI_LEVEL = 0.95
+
 
 @dataclass(frozen=True)
 class SizeCurve:
@@ -29,7 +32,7 @@ class SizeCurve:
     s0: float | None  # first stake above s_star with total_pnl <= 0
     s_lb: float  # in-sample maximiser of lb_curve
     lb_curve: Floats  # pointwise q-quantile of the resampled total_pnl
-    s_star_ci: tuple[float, float]  # 95% percentile interval of the resampled maximiser
+    s_star_ci: tuple[float, float]  # CI_LEVEL percentile interval of the resampled maximiser
 
 
 def _fills(levels: Sequence[BookLevel], fee_rate: float, stakes: Floats) -> tuple[Floats, Floats]:
@@ -101,7 +104,9 @@ def size_curve(
     total = np.asarray(pnl.sum(axis=0), dtype=np.float64)
     lower = np.asarray(np.quantile(reps, q, axis=0), dtype=np.float64)
     s_star, s0 = curve_extrema(s, total)
-    lo, hi = np.quantile([curve_extrema(s, r)[0] for r in reps], [0.025, 0.975])
+    lo, hi = np.quantile(
+        [curve_extrema(s, r)[0] for r in reps], [(1.0 - CI_LEVEL) / 2.0, (1.0 + CI_LEVEL) / 2.0]
+    )
     return SizeCurve(
         stakes=s,
         total_pnl=total,

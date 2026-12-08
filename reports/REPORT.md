@@ -498,8 +498,9 @@ The in-sample maximiser $s^*$ is 55 dollars, with interval 30 to
 75 dollars; the planted maximiser, 65 dollars, lies inside
 that interval. $s_{lb}$ is 35 dollars, below $s^*$.
 The realised curve is first back at or below zero, above its maximiser, at 125 dollars. The expected curve is first back at or below zero, above its maximiser, at 170 dollars. The realised total at $s^*$ is the maximum over the grid
-on the same outcomes that chose $s^*$, so it is not an estimate of what that stake would earn on new
-data.
+on the same outcomes that chose $s^*$: averaged over outcome draws it is no smaller than the expected
+total at the chosen stake, so as an estimate of that total it is biased upward, although a single
+sample can fall below it.
 
 ![Realised, lower and expected total PnL against the stake per entry](figures/sizing.png)
 

@@ -577,6 +577,7 @@
   "stake_step": 5.0,
   "stake_max": 400.0,
   "lower_q": 0.05,
+  "ci_level": 0.95,
   "n_entries": 790,
   "n_dates": 354,
   "s_star": 55.0,

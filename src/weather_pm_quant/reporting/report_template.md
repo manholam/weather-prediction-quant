@@ -448,7 +448,7 @@ in steps of <<sz_step>>. Two stakes are read from it: $s^*$, the smallest stake 
 (an in-sample maximiser), and $s_0$, the first stake above $s^*$ with $P \le 0$. Whole dates are then
 resampled <<sz_boot>> times, each replicate giving a whole curve. The lower curve is the
 <<sz_q>> quantile of the replicates at each stake (pointwise, not a simultaneous band), $s_{lb}$ is
-its smallest maximiser (also chosen on this sample), and the interval for $s^*$ is the 95%
+its smallest maximiser (also chosen on this sample), and the interval for $s^*$ is the <<sz_ci_level>>%
 percentile interval of the replicates' maximisers.
 
 **Planted truth.** The panel has <<sz_days>> dates of <<sz_cells>> legs; the model sees information
@@ -466,8 +466,9 @@ The in-sample maximiser $s^*$ is <<sz_s_star>> dollars, with interval <<sz_s_sta
 <<sz_s_star_hi>> dollars; the planted maximiser, <<sz_s_star_true>> dollars, <<sz_true_position>>
 that interval. $s_{lb}$ is <<sz_s_lb>> dollars, <<sz_lb_position>> $s^*$.<<sz_lb_note>>
 <<sz_s0_sentence>> <<sz_s0_true_sentence>> The realised total at $s^*$ is the maximum over the grid
-on the same outcomes that chose $s^*$, so it is not an estimate of what that stake would earn on new
-data.
+on the same outcomes that chose $s^*$: averaged over outcome draws it is no smaller than the expected
+total at the chosen stake, so as an estimate of that total it is biased upward, although a single
+sample can fall below it.
 
 ![Realised, lower and expected total PnL against the stake per entry](figures/sizing.png)
 

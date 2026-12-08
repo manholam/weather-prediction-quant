@@ -365,6 +365,7 @@ def _sizing_values(res: dict[str, Any]) -> dict[str, str]:
         "sz_max": f"{res['stake_max']:g}",
         "sz_q": f"{res['lower_q']:g}",
         "sz_boot": f"{res['n_boot']:,}",
+        "sz_ci_level": f"{100 * res['ci_level']:g}",
         "sz_entries": f"{res['n_entries']:,}",
         "sz_dates": f"{res['n_dates']:,}",
         "sz_s_star": f"{res['s_star']:g}",

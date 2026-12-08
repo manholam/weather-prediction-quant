@@ -16,7 +16,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from weather_pm_quant.backtest.sizing import curve_extrema, expected_pnl_curve, size_curve
+from weather_pm_quant.backtest.sizing import (
+    CI_LEVEL,
+    curve_extrema,
+    expected_pnl_curve,
+    size_curve,
+)
 from weather_pm_quant.companion.strategy import select_entries
 from weather_pm_quant.synthetic.legs import LegPanelConfig, generate_legs
 
@@ -72,6 +77,7 @@ def run(s: CompanionSettings) -> dict[str, Any]:
         "stake_step": STAKE_STEP,
         "stake_max": STAKE_MAX,
         "lower_q": LOWER_Q,
+        "ci_level": CI_LEVEL,
         "n_entries": int(entries.size),
         "n_dates": int(np.unique(panel.date[entries]).size),
         "s_star": curve.s_star,
