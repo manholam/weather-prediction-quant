@@ -47,8 +47,10 @@ Open-Meteo Previous-Runs API: hourly `temperature_2m_previous_day1` reduced to t
 station's local calendar day, one fixed lead. The committed sample covers 2023-10-01 to 2026-09-30.
 Every row carries a `known_at` time, and the store answers as-of queries with a DuckDB
 `ASOF JOIN`, so a query at time $T$ cannot return a row published after $T$. A Hypothesis property
-test injects rows with future `known_at` and checks that they never appear. Sources, stations and
-licences are in `docs/sources.md`.
+test injects rows with future `known_at` and checks that they never appear. The studies in this
+report do not read through the store: the skill study reads the sample's Parquet files and relies on
+its two-day training cut-off (section 2), and the guarded replay relies on its own feed, filled in
+`known_at` order (section 4). Sources, stations and licences are in `docs/sources.md`.
 
 ## 2. Forecast skill
 

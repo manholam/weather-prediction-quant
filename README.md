@@ -122,7 +122,7 @@ flowchart LR
     noaa["NOAA GHCN-D<br/>daily TMAX (truth)"] --> ingest
     om["Open-Meteo Previous-Runs<br/>GFS day-ahead"] --> ingest
     ingest --> sample[("committed Parquet sample")]
-    sample --> store[("as-of store<br/>append-only Parquet + DuckDB")]
+    sample -. "loaded in tests only" .-> store[("as-of store<br/>append-only Parquet + DuckDB")]
     sample --> forecast["forecast<br/>climatology, raw NWP, EMOS"]
     forecast --> evaluation["evaluation<br/>CRPS, Murphy, PIT, DM, bootstrap"]
     evaluation --> skill[/"reports/forecast_skill.json"/]
@@ -145,7 +145,8 @@ flowchart LR
 - **Look-ahead is designed out.** Rows carry a `known_at` time. The as-of store cannot return a row
   published after the query time; the leaky and guarded replays run the same strategy and differ only
   in what the forecast feed holds; the skill study trains on a window that ends two days before the
-  target day.
+  target day. The studies do not read through the store: the skill study relies on that two-day
+  training cut-off, and the guarded replay on its own feed, filled in `known_at` order.
 - **Proper scoring, one pre-specified test** (fixed before the run; self-declared, no external
   registry). Forecasts are scored with closed-form Gaussian CRPS, pooled across cities on a unit-free
   standardised scale, and compared with a single Diebold-Mariano test (Newey-West variance,
