@@ -12,7 +12,17 @@
 Thesis: *validate the machinery on known truth before trusting it on real data.*\
 All market results are synthetic by design; real data is used for forecast skill.
 
-Companion code to the working paper *Edge or Noise at Small n*. <!-- TODO(owner): link the hosted PDF here -->
+Companion code to the working paper *Edge or Noise at Small n*. [Read the paper (PDF)](https://manholam.com/research-paper.pdf).
+
+**Who / where:** Manho Lam · [site](https://manholam.com) · [CV](https://manholam.com/cv.pdf) · [paper (PDF)](https://manholam.com/research-paper.pdf) · [this repo](https://github.com/manholam/weather-prediction-quant)
+
+> **What this repository does and does not reproduce**
+>
+> - It reproduces the evaluation protocol on simulated order books and leg panels with planted truth.
+> - It measures forecast skill on real public data (NOAA GHCN-Daily, Open-Meteo GFS).
+> - It does not contain the live-trading data or strategy behind the paper's Polymarket case study (§6)
+>   or the IBKR calibration numbers.
+> - The paper's headline real-market numbers therefore cannot be re-derived from this repository.
 
 ## Results
 

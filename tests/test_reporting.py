@@ -247,7 +247,8 @@ class TestReadme:
 
     def test_companion_sentence(self) -> None:
         assert COMPANION in self.text
-        assert "<!-- TODO(owner): link the hosted PDF here -->" in self.text
+        assert "](https://manholam.com/research-paper.pdf)" in self.text
+        assert "TODO(owner)" not in self.text
 
     def test_map_paths_exist(self) -> None:
         rows = self.map_rows()
