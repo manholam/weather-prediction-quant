@@ -18,11 +18,17 @@ Companion code to the working paper *Edge or Noise at Small n*. [Read the paper 
 
 > **What this repository does and does not reproduce**
 >
-> - It reproduces the evaluation protocol on simulated order books and leg panels with planted truth.
+> - It demonstrates methods from the paper's §3-§4 and appendices on simulated order books and leg
+>   panels with planted truth.
 > - It measures forecast skill on real public data (NOAA GHCN-Daily, Open-Meteo GFS).
-> - It does not contain the live-trading data or strategy behind the paper's Polymarket case study (§6)
->   or the IBKR calibration numbers.
-> - The paper's headline real-market numbers therefore cannot be re-derived from this repository.
+>   That forecast-skill study is not part of the paper.
+> - It does not contain the data or strategy behind the paper's live-trading record (§6) or its
+>   Polymarket study (§7, Appendix D), nor the market data behind §3.4 and §4.
+> - Not implemented here: the date-clustered effective sample size and minimum detectable effect,
+>   concentration and leave-one-city-out robustness, per-city dispersion tests, the ladder-centre
+>   control, the candidate-universe rebuild, the selection-window split, the drawdown analysis and a
+>   correlation-preserving null for the maximum (the simulated null here draws independent normals).
+> - The paper's real-market numbers therefore cannot be re-derived from this repository.
 
 ## Results
 
@@ -105,11 +111,11 @@ Modules are under `src/weather_pm_quant/`; figures are under `reports/figures/`.
 | §3.4 | Multiplicity | `evaluation/multiplicity.py` | `tests/test_multiplicity.py` | `multiplicity.png` |
 | §3.5 | As-of guard and walk-forward | `store/store.py`, `backtest/replay.py`, `evaluation/market_skill.py` | `tests/test_store.py`, `tests/test_backtest.py`, `tests/test_market_skill.py` | `leak_vs_guard.png` |
 | §4 | Walk-forward recalibration | `evaluation/market_skill.py` | `tests/test_market_skill.py` | `market_skill.png` |
-| §5.1 | Arrival-time leak | `backtest/revisions.py`, `backtest/replay.py` | `tests/test_backtest.py` | `leak_vs_guard.png` |
-| §5.3 | Stale ladders | `backtest/stale.py` | `tests/test_stale.py` | `stale.png` |
-| §6.3 | Controls that choose by price | `backtest/control.py` | `tests/test_control.py` | `control.png` |
-| §6.4 | Hit rate against price (`hit_vs_ask_bins`) | `backtest/identity.py` | `tests/test_identity.py` | `edge_identity.png` |
-| §6.5 | Sizing: the size curve | `backtest/sizing.py` | `tests/test_sizing.py` | `sizing.png` |
+| §C.1 | Arrival-time leak | `backtest/revisions.py`, `backtest/replay.py` | `tests/test_backtest.py` | `leak_vs_guard.png` |
+| §C.3 | Stale ladders | `backtest/stale.py` | `tests/test_stale.py` | `stale.png` |
+| §D.3 | Controls that choose by price | `backtest/control.py` | `tests/test_control.py` | `control.png` |
+| §D.4 | Hit rate against price (`hit_vs_ask_bins`) | `backtest/identity.py` | `tests/test_identity.py` | `edge_identity.png` |
+| §F | Sizing: the size curve | `backtest/sizing.py` | `tests/test_sizing.py` | `sizing.png` |
 
 ## What this repository demonstrates
 
@@ -152,7 +158,8 @@ flowchart LR
 
 ## Design choices
 
-- **Look-ahead is designed out.** Rows carry a `known_at` time. The as-of store cannot return a row
+- **Look-ahead is guarded against.** Rows carry a `known_at` time (for the real data, an assumed
+  publication lag). The as-of store cannot return a row
   published after the query time; the leaky and guarded replays run the same strategy and differ only
   in what the forecast feed holds; the skill study trains on a window that ends two days before the
   target day. The studies do not read through the store: the skill study relies on that two-day

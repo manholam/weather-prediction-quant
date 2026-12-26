@@ -603,7 +603,10 @@ committed outputs.
   estimate is limited by the grid and by Monte Carlo noise (about <<power_se_0>> days at one
   standard error).
 
-### Next steps with live fills
+### Next steps: running this code against live fills
+
+This repository has not been run against live fills; the live record in the paper is analysed
+separately. To run it against them:
 
 - Record order-book snapshots and order and fill logs with exchange timestamps, then replay
   against those instead of simulated books.
