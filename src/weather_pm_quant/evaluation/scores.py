@@ -65,6 +65,25 @@ def log_score_categorical(probs: ArrayLike, outcome: ArrayLike, eps: float = 1e-
     return -np.log(np.maximum(chosen, eps))
 
 
+def brier_score_categorical(probs: ArrayLike, outcome: ArrayLike) -> Floats:
+    """Brier score summed over exclusive buckets: ``sum_k (p_k - y_k)^2``.
+
+    ``probs`` has shape ``(..., k)`` with rows summing to one; ``outcome`` holds the index of the
+    bucket that happened.
+    """
+    pa = np.asarray(probs, dtype=np.float64)
+    idx = np.asarray(outcome)
+    if pa.ndim < 1 or np.any(pa < 0.0) or not np.allclose(pa.sum(axis=-1), 1.0, atol=1e-8):
+        raise ValueError("probs must be non-negative and sum to one along the last axis")
+    if idx.shape != pa.shape[:-1] or not np.issubdtype(idx.dtype, np.integer):
+        raise ValueError("outcome must be integer indices with shape probs.shape[:-1]")
+    if np.any((idx < 0) | (idx >= pa.shape[-1])):
+        raise ValueError("outcome index out of range")
+    happened = np.zeros_like(pa)
+    np.put_along_axis(happened, idx[..., None], 1.0, axis=-1)
+    return np.asarray(((pa - happened) ** 2).sum(axis=-1), dtype=np.float64)
+
+
 def crps_gaussian(mu: ArrayLike, sigma: ArrayLike, y: ArrayLike) -> Floats:
     """Closed-form CRPS of the forecast ``N(mu, sigma^2)`` against observation ``y``.
 
@@ -121,3 +140,19 @@ def mean_by_group(keys: ArrayLike, values: ArrayLike) -> tuple[NDArray[np.generi
     sums = np.bincount(inverse, weights=v, minlength=len(uniq))
     counts = np.bincount(inverse, minlength=len(uniq))
     return uniq, sums / counts
+
+
+def mean_by_complete_date(
+    dates: ArrayLike, groups: ArrayLike, values: ArrayLike, n: int
+) -> tuple[NDArray[np.generic], Floats]:
+    """:func:`mean_by_group` over the dates that have all ``n`` groups; the others are dropped."""
+    d = np.asarray(dates)
+    g = np.asarray(groups)
+    v = np.asarray(values, dtype=np.float64)
+    if not d.shape == g.shape == v.shape or d.ndim != 1:
+        raise ValueError("dates, groups and values must be 1-D arrays of the same length")
+    if len(set(zip(d.tolist(), g.tolist(), strict=True))) != d.size:
+        raise ValueError("a group appears twice on one date")
+    uniq, counts = np.unique(d, return_counts=True)
+    keep = np.isin(d, uniq[counts == n])
+    return mean_by_group(d[keep], v[keep])

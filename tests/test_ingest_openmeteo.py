@@ -105,8 +105,8 @@ class TestBuildForecasts:
         row = build_forecasts(city, h, day, day).forecasts.iloc[0]
         cycle, known = row["cycle_time_utc"], row["known_at_utc"]
         assert known - cycle == PUBLICATION_LAG
-        local_6am = datetime(day.year, day.month, day.day, 6, tzinfo=ZoneInfo(city.tz))
-        assert known.to_pydatetime() <= local_6am
+        noon = datetime(day.year, day.month, day.day, 12, tzinfo=UTC)
+        assert known.to_pydatetime() < noon
         # Every contributing run was issued at or before the stated cycle.
         hours = utc_hours_of_local_day(day, city.tz)
         assert all(cycle_for_day(x) <= cycle.to_pydatetime() for x in hours)

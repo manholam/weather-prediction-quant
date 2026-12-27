@@ -13,3 +13,16 @@ dist/
 build/
 .DS_Store
 coverage.json
+# Agent files: only the ones named here are public. Git needs each folder reopened in turn.
+/.claude/*
+!/.claude/agents/
+/.claude/agents/*
+!/.claude/agents/result-reviewer.md
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/lookahead-audit/
+/.claude/skills/lookahead-audit/*
+!/.claude/skills/lookahead-audit/SKILL.md
+!/.claude/skills/prereg-check/
+/.claude/skills/prereg-check/*
+!/.claude/skills/prereg-check/SKILL.md

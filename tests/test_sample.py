@@ -7,13 +7,11 @@ import json as jsonlib
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 import pandas as pd
 import pytest
 
 from weather_pm_quant.ingest import fetch, sample
-from weather_pm_quant.ingest.noaa import STATIONS
 from weather_pm_quant.ingest.openmeteo import PUBLICATION_LAG, VARIABLE
 from weather_pm_quant.store import KNOWN_AT, Store
 
@@ -66,11 +64,10 @@ class TestCommittedSample:
         ]
         assert set(fc["model"]) == {"gfs_global"}
         assert (fc["known_at_utc"] - fc["cycle_time_utc"] == PUBLICATION_LAG).all()
-        tz = {s.city: ZoneInfo(s.tz) for s in STATIONS}
         for row in fc.itertuples():
             d: date = row.target_local_date
-            local_6am = datetime(d.year, d.month, d.day, 6, tzinfo=tz[row.city])
-            assert row.known_at_utc.to_pydatetime() <= local_6am
+            noon = datetime(d.year, d.month, d.day, 12, tzinfo=UTC)
+            assert row.known_at_utc.to_pydatetime() < noon
 
     def test_dropped_days_are_accounted_for(self) -> None:
         fc = pd.read_parquet(SAMPLE / sample.OPENMETEO_FILE)

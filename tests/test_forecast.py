@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -18,12 +18,16 @@ from weather_pm_quant.forecast.climatology import climatology
 from weather_pm_quant.forecast.emos import EmosFit, _objective, fit_emos
 from weather_pm_quant.forecast.skill import (
     hac_interval,
-    load_inputs,
     newey_west_lags,
     pooled_skill,
+    read_decision_times,
+    read_scoring_truth,
     rolling_forecasts,
     run,
 )
+from weather_pm_quant.ingest.noaa import with_known_at
+from weather_pm_quant.reporting import golden
+from weather_pm_quant.store import Store
 
 
 def _days(start: date, n: int) -> list[date]:
@@ -143,21 +147,41 @@ def _synthetic_sample(n_days: int = 900, seed: int = 7) -> tuple[pd.DataFrame, p
     return pd.concat(t_rows, ignore_index=True), pd.concat(n_rows, ignore_index=True)
 
 
+def _obs_rows(truth: pd.DataFrame, qflag: str = "") -> pd.DataFrame:
+    frame = truth.rename(columns={"date": "local_date", "y": "tmax_c"}).assign(qflag=qflag)
+    return with_known_at(frame)
+
+
+def _fc_rows(nwp: pd.DataFrame) -> pd.DataFrame:
+    """Forecasts published at 00:00 UTC on the target day."""
+    frame = nwp.rename(columns={"date": "target_local_date", "nwp": "tmax_c"})
+    known = [datetime.combine(d, time(0), UTC) for d in frame["target_local_date"]]
+    return frame.assign(known_at_utc=pd.to_datetime(known, utc=True))
+
+
+def _store(root: Path, truth: pd.DataFrame, nwp: pd.DataFrame) -> Store:
+    store = Store(root)
+    store.append("observations", _obs_rows(truth))
+    store.append("forecasts", _fc_rows(nwp))
+    return store
+
+
 class TestSkill:
-    def test_no_fit_day_is_scored_and_window_is_full(self) -> None:
+    def test_no_fit_day_is_scored_and_window_is_full(self, tmp_path: Path) -> None:
         truth, nwp = _synthetic_sample()
-        frame = rolling_forecasts(truth, nwp, window=365, gap=1)
+        store = _store(tmp_path, truth, nwp)
+        frame = rolling_forecasts(store, window=365, gap=1)
         first = min(frame["date"])
         assert first == date(2021, 1, 1) + timedelta(days=365 + 1)
         assert frame["date"].nunique() == 900 - 366
 
-    def test_forecasts_ignore_data_from_the_target_day_onwards(self) -> None:
+    def test_forecasts_ignore_data_from_the_target_day_onwards(self, tmp_path: Path) -> None:
         truth, nwp = _synthetic_sample()
-        base = rolling_forecasts(truth, nwp)
+        base = rolling_forecasts(_store(tmp_path / "base", truth, nwp))
         cut = date(2023, 3, 1)
         altered = truth.copy()
         altered.loc[altered["date"] >= cut, "y"] += 1000.0
-        again = rolling_forecasts(altered, nwp)
+        again = rolling_forecasts(_store(tmp_path / "altered", altered, nwp))
         cols = [c for c in base.columns if c.startswith(("mu_", "sd_"))]
         # Day cut+1 trains on days <= cut-1 (one day of observations is unpublished).
         keep = base["date"] <= cut + timedelta(days=1)
@@ -166,9 +190,9 @@ class TestSkill:
         late = base["date"] > cut + timedelta(days=2)
         assert not np.allclose(base.loc[late, "mu_emos"], again.loc[late, "mu_emos"])
 
-    def test_emos_beats_biased_raw_and_climatology(self) -> None:
+    def test_emos_beats_biased_raw_and_climatology(self, tmp_path: Path) -> None:
         truth, nwp = _synthetic_sample()
-        res = pooled_skill(rolling_forecasts(truth, nwp), n_boot=200)
+        res = pooled_skill(rolling_forecasts(_store(tmp_path, truth, nwp)), n_boot=200)
         crps = res["pooled_standardised_crps"]
         assert crps["emos"] < crps["raw_nwp"] < crps["climatology"]
         assert res["crpss"]["emos_vs_raw_nwp"] == pytest.approx(1 - crps["emos"] / crps["raw_nwp"])
@@ -190,24 +214,27 @@ class TestSkill:
             assert se_out == pytest.approx(se)
             assert (hi < 0.0) == (abs(mean / se) > stat_threshold)
 
-    def test_unconverged_fit_fails_the_run(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_unconverged_fit_fails_the_run(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         truth, nwp = _synthetic_sample()
+        store = _store(tmp_path, truth, nwp)
 
         def failing_fit(x: object, y: object) -> EmosFit:
             return EmosFit(a=0.0, b=1.0, c=1.0, d=0.0, mean_crps=1.0, converged=False)
 
         monkeypatch.setattr(skill_mod, "fit_emos", failing_fit)
         with pytest.raises(RuntimeError, match="did not converge"):
-            rolling_forecasts(truth, nwp)
+            rolling_forecasts(store)
 
     def test_lag_rule(self) -> None:
         assert newey_west_lags(100) == 4
         assert newey_west_lags(718) == 6
         assert newey_west_lags(3000) == 8
 
-    def test_pooling_uses_only_dates_present_in_every_city(self) -> None:
+    def test_pooling_uses_only_dates_present_in_every_city(self, tmp_path: Path) -> None:
         truth, nwp = _synthetic_sample()
-        frame = rolling_forecasts(truth, nwp)
+        frame = rolling_forecasts(_store(tmp_path, truth, nwp))
         frame = frame.drop(
             frame[(frame["city"] == "B") & (frame["date"] == date(2022, 6, 1))].index
         )
@@ -215,25 +242,13 @@ class TestSkill:
         assert res["sample"]["n_scored_dates"] == frame["date"].nunique() - 1
 
     def test_quality_flagged_truth_is_dropped(self, tmp_path: Path) -> None:
-        pd.DataFrame(
-            {
-                "station_id": ["s"] * 3,
-                "city": ["A"] * 3,
-                "local_date": [date(2022, 1, 1), date(2022, 1, 2), date(2022, 1, 3)],
-                "tmax_c": [1.0, 2.0, 3.0],
-                "qflag": ["", "I", " "],
-            }
-        ).to_parquet(tmp_path / "noaa_ghcnd_tmax.parquet")
-        pd.DataFrame(
-            {
-                "city": ["A"] * 3,
-                "target_local_date": [date(2022, 1, 1), date(2022, 1, 2), date(2022, 1, 3)],
-                "tmax_c": [1.5, 2.5, 3.5],
-            }
-        ).to_parquet(tmp_path / "openmeteo_dayahead_tmax.parquet")
-        truth, nwp = load_inputs(tmp_path)
-        assert list(truth["date"]) == [date(2022, 1, 1), date(2022, 1, 3)]
-        assert len(nwp) == 3
+        days = [date(2022, 1, 1), date(2022, 1, 2), date(2022, 1, 3)]
+        truth = pd.DataFrame({"city": "A", "date": days, "y": [1.0, 2.0, 3.0]})
+        store = Store(tmp_path)
+        store.append("observations", _obs_rows(truth))
+        # A later revision flags one day: the earlier unflagged value must not come back.
+        store.append("observations", _obs_rows(truth.iloc[[1]], qflag="I"))
+        assert list(read_scoring_truth(store)["date"]) == [days[0], days[2]]
 
     def test_committed_sample_run_is_reproducible(self, tmp_path: Path) -> None:
         root = Path(__file__).resolve().parents[1]
@@ -243,3 +258,85 @@ class TestSkill:
         assert json.loads((tmp_path / "a.json").read_text()) == first
         assert first["sample"]["cities"] == ["Chicago", "London", "New York"]
         assert first["dm_test"]["newey_west_lags"] == newey_west_lags(first["dm_test"]["n_dates"])
+        reference = json.loads((root / "reports" / "golden_metrics.json").read_text())["metrics"]
+        for spec in golden.specs():
+            if spec.source != "skill":
+                continue
+            value = first
+            for key in spec.path:
+                value = value[key]
+            assert value == pytest.approx(reference[spec.name]["value"], abs=spec.atol), spec.name
+
+
+FORECAST_COLUMNS = ["nwp", "mu_climatology", "sd_climatology", "mu_raw_nwp", "sd_raw_nwp"]
+FORECAST_COLUMNS += ["mu_emos", "sd_emos"]
+WILD = 1000.0
+SECOND = timedelta(seconds=1)
+
+
+class TestAsOfReads:
+    """The study may only use a row that was known at the target day's decision time."""
+
+    START = date(2021, 1, 1)
+
+    def test_decision_time_is_when_the_first_forecast_version_became_known(
+        self, tmp_path: Path
+    ) -> None:
+        day = date(2024, 1, 15)
+        first = _fc_rows(pd.DataFrame({"city": ["A"], "date": [day], "nwp": [1.0]}))
+        later = first.assign(known_at_utc=first["known_at_utc"] + timedelta(hours=9), tmax_c=2.0)
+        store = Store(tmp_path)
+        store.append("forecasts", later)
+        store.append("forecasts", first)
+        times = read_decision_times(store)
+        assert times.to_dict("records") == [
+            {"city": "A", "target": day, "decision_time": first["known_at_utc"].iloc[0]}
+        ]
+
+    def _run(self, root: Path, extra: dict[str, pd.DataFrame] | None = None) -> pd.DataFrame:
+        truth, nwp = _synthetic_sample(n_days=130)
+        store = _store(root, truth, nwp)
+        for table, batch in (extra or {}).items():
+            store.append(table, batch)
+        frame = rolling_forecasts(store, window=60, half_window=40, min_train=40)
+        return frame[frame["city"] == "A"].set_index("date")
+
+    def _decision(self, day: date) -> datetime:
+        return datetime.combine(day, time(0), UTC)  # when _fc_rows publishes day's forecast
+
+    def test_injected_future_forecast_revision_is_invisible(self, tmp_path: Path) -> None:
+        base = self._run(tmp_path / "base")
+        last = max(base.index)
+        revision = _fc_rows(pd.DataFrame({"city": ["A"], "date": [last], "nwp": [WILD]}))
+
+        late = revision.assign(known_at_utc=pd.Timestamp(self._decision(last) + SECOND))
+        after = self._run(tmp_path / "late", {"forecasts": late})
+        pd.testing.assert_frame_equal(after[FORECAST_COLUMNS], base[FORECAST_COLUMNS])
+
+        # Known by the decision time (the boundary is inclusive), so the later version wins.
+        early = revision.assign(known_at_utc=pd.Timestamp(self._decision(last)))
+        before = self._run(tmp_path / "early", {"forecasts": early})
+        assert before.loc[last, "nwp"] == WILD
+        assert before.loc[last, "mu_raw_nwp"] == WILD
+
+    def test_injected_future_observation_revision_is_invisible(self, tmp_path: Path) -> None:
+        base = self._run(tmp_path / "base")
+        # A day that is never scored (inside the first window), so only fitting can see it.
+        day = self.START + timedelta(days=30)
+        cut = self.START + timedelta(days=75)
+        assert day < min(base.index) < cut < max(base.index)
+        revision = _obs_rows(pd.DataFrame({"city": ["A"], "date": [day], "y": [WILD]}))
+        upto, later = base.index <= cut, (base.index > cut) & (base.index <= day + timedelta(61))
+        assert upto.sum() > 5 and later.sum() > 5
+
+        late = revision.assign(known_at_utc=pd.Timestamp(self._decision(cut) + SECOND))
+        after = self._run(tmp_path / "late", {"observations": late})
+        pd.testing.assert_frame_equal(
+            after.loc[upto, FORECAST_COLUMNS], base.loc[upto, FORECAST_COLUMNS]
+        )
+        assert (after.loc[later, "sd_raw_nwp"] != base.loc[later, "sd_raw_nwp"]).all()
+
+        first_scored = self._decision(min(base.index))
+        early = revision.assign(known_at_utc=pd.Timestamp(first_scored - SECOND))
+        before = self._run(tmp_path / "early", {"observations": early})
+        assert (before.loc[upto, "sd_raw_nwp"] != base.loc[upto, "sd_raw_nwp"]).all()

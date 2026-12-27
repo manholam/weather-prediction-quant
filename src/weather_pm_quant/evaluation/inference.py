@@ -63,6 +63,22 @@ def hln_factor(n: int, horizon: int = 1) -> float:
     return float(np.sqrt(value))
 
 
+def minimum_detectable_difference(
+    standard_error: float, n: int, level: float = 0.05, power: float = 0.8
+) -> float:
+    """Smallest true mean difference a two-sided t-test at ``level`` finds with ``power``.
+
+    ``(t_{1 - level/2} + t_{power}) * standard_error`` with ``n - 1`` degrees of freedom (the
+    usual approximation, which ignores the far rejection tail).
+    """
+    if standard_error <= 0.0 or n < 2:
+        raise ValueError("need a positive standard error and n >= 2")
+    if not (0.0 < level < 1.0 and 0.0 < power < 1.0):
+        raise ValueError("level and power must be in (0, 1)")
+    quantiles = stats.t.ppf([1.0 - level / 2.0, power], df=n - 1)
+    return float(np.sum(quantiles)) * standard_error
+
+
 @dataclass(frozen=True)
 class DMResult:
     """Result of :func:`diebold_mariano`.

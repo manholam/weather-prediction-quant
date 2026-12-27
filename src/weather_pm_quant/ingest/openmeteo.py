@@ -47,6 +47,9 @@ VARIABLE = "temperature_2m_previous_day1"
 LEAD = timedelta(hours=24)
 CYCLE_HOURS = 6
 PUBLICATION_LAG = timedelta(hours=6)
+# Previous-Runs "day 0": the latest run for each valid hour. NOT available at the decision time.
+SAME_DAY_VARIABLE = "temperature_2m"
+SAME_DAY_LEAD = timedelta(0)
 REQUEST_PAUSE_S = 1.0  # stay far below the free tier's call limits
 
 
@@ -70,18 +73,20 @@ def utc_hours_of_local_day(day: date, tz: str) -> list[datetime]:
     return [start + timedelta(hours=i) for i in range(n)]
 
 
-def cycle_for_day(last_valid_utc: datetime) -> datetime:
-    """Latest 6-hourly cycle at or before ``last_valid_utc - 24 h``."""
-    t = last_valid_utc - LEAD
+def cycle_for_day(last_valid_utc: datetime, lead: timedelta = LEAD) -> datetime:
+    """Latest 6-hourly cycle at or before ``last_valid_utc - lead``."""
+    t = last_valid_utc - lead
     return t.replace(hour=t.hour - t.hour % CYCLE_HOURS, minute=0, second=0, microsecond=0)
 
 
-def parse_hourly(payload: Mapping[str, Any]) -> dict[datetime, float | None]:
+def parse_hourly(
+    payload: Mapping[str, Any], variable: str = VARIABLE
+) -> dict[datetime, float | None]:
     """Map UTC hour -> value (``None`` for null) from an API JSON payload."""
     hourly = payload["hourly"]
     return {
         datetime.fromisoformat(t).replace(tzinfo=UTC): (None if v is None else float(v))
-        for t, v in zip(hourly["time"], hourly[VARIABLE], strict=True)
+        for t, v in zip(hourly["time"], hourly[variable], strict=True)
     }
 
 
@@ -94,7 +99,12 @@ class DailyResult:
 
 
 def build_forecasts(
-    city: City, hourly: Mapping[datetime, float | None], start: date, end: date
+    city: City,
+    hourly: Mapping[datetime, float | None],
+    start: date,
+    end: date,
+    *,
+    lead: timedelta = LEAD,
 ) -> DailyResult:
     """Daily-maximum forecasts for local dates in ``[start, end]``; incomplete days dropped."""
     rows: list[dict[str, Any]] = []
@@ -106,7 +116,7 @@ def build_forecasts(
         if any(v is None for v in values):
             dropped.append(day)
         else:
-            cycle = cycle_for_day(hours[-1])
+            cycle = cycle_for_day(hours[-1], lead)
             rows.append(
                 {
                     "city": city.name,
@@ -156,8 +166,12 @@ def fetch_hourly(
     cache_dir: Path | None = None,
     refresh: bool = False,
     pause_s: float = REQUEST_PAUSE_S,
+    variable: str = VARIABLE,
 ) -> dict[datetime, float | None]:
-    """Fetch UTC hourly values for the UTC dates ``[start, end]`` (cached per year chunk)."""
+    """Fetch UTC hourly values for the UTC dates ``[start, end]`` (cached per year chunk).
+
+    The cache file name does not include ``variable``: give each variable its own directory.
+    """
     out: dict[datetime, float | None] = {}
     for lo, hi in year_chunks(start, end):
         slug = city.name.lower().replace(" ", "_")
@@ -168,7 +182,7 @@ def fetch_hourly(
             params = {
                 "latitude": city.lat,
                 "longitude": city.lon,
-                "hourly": VARIABLE,
+                "hourly": variable,
                 "models": MODEL,
                 "timezone": "GMT",
                 "start_date": lo.isoformat(),
@@ -179,5 +193,5 @@ def fetch_hourly(
                 cached.parent.mkdir(parents=True, exist_ok=True)
                 cached.write_text(json.dumps(payload))
             _time.sleep(pause_s)
-        out.update(parse_hourly(payload))
+        out.update(parse_hourly(payload, variable))
     return out

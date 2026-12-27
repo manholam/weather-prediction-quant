@@ -1,0 +1,193 @@
+{
+  "analysis_plan_commit": "17b223843f6d176177f1c7f9d0d4503ceefa4f44",
+  "forecast_frame_sha256": "0641a5dde6da8f34b32a75f4147c3563f3b555db1c29bf64bb8d48bde0254882",
+  "input_sha256": {
+    "events.parquet": "131cad3e70bf6ac985ed5b2e92ceaeec1a7bc11e26b54f23613c538545bf69a4",
+    "decision_books.parquet": "08fd74529213986c727e31ba1382e50fc0c75395a2d2fd7fb086be3648901bdd",
+    "hourly_top.parquet": "c01979288a7a6acaa054492164a51d414e2b875a56d2b16ab5e40b2cd7c8bb1b",
+    "metar_tmax.parquet": "e96946406e2114aa6454940ed7118ba4bd778ee7794fcefecd44982391be2581",
+    "openmeteo_airport_dayahead_tmax.parquet": "9b671b8faa2360579365b58beda14db6339f57a3002b1236eba647a160f69596"
+  },
+  "sample": {
+    "n_dates": 52,
+    "n_events": 156,
+    "first_date": "2026-08-24",
+    "last_date": "2026-10-15",
+    "dates_left_out": [
+      "2026-09-01"
+    ]
+  },
+  "brier": {
+    "market": 0.6213904875010487,
+    "emos": 0.7602395359502334,
+    "climatology": 1.0175163474681705
+  },
+  "primary_test": {
+    "test": "Diebold-Mariano, per-date Brier of EMOS minus market, two-sided",
+    "mean_diff_emos_minus_market": 0.13884904844918453,
+    "statistic": 5.073024652376175,
+    "p_value": 5.544869987795197e-06,
+    "n_dates": 52,
+    "newey_west_lags": 3,
+    "small_sample_correction": true,
+    "hac_ci_95": [
+      0.08390133672067662,
+      0.19379676017769243
+    ],
+    "hac_se": 0.027370071695620175,
+    "minimum_detectable_difference": 0.07817740282360856,
+    "assumed_power_of_minimum_detectable_difference": 0.8,
+    "standard_error_source": "this run",
+    "secondary_bootstrap_ci_95": [
+      0.0902915050735892,
+      0.18547129906358947
+    ]
+  },
+  "log_score": {
+    "floor": 0.001,
+    "market": 1.1665086102745401,
+    "emos": 1.570755745246977,
+    "climatology": 2.6260607475629416,
+    "emos_minus_market": 0.4042471349724363,
+    "bootstrap_ci_95": [
+      0.3022827221399662,
+      0.5124833296123563
+    ]
+  },
+  "mean_overround": 0.02721474358974348,
+  "five_contract_rule": {
+    "label": "descriptive",
+    "contracts": 5.0,
+    "entries": 826,
+    "wins": 27,
+    "empty_dates": 0,
+    "not_enough_depth": 0,
+    "hit_rate": 0.03268765133171913,
+    "ask": 0.03756244552058112,
+    "fee": 0.0015944487602905567,
+    "gap": -0.0064692429491525405,
+    "gap_ci_95": [
+      -0.01648965932019481,
+      0.004512174718159029
+    ]
+  },
+  "execution_cost": [
+    {
+      "stake": 10.0,
+      "n_books": 1727,
+      "share_filled": 0.8876664736537349,
+      "mean_slippage": 0.007675248967626448,
+      "mean_slippage_same_books": 0.0015873233032397097
+    },
+    {
+      "stake": 50.0,
+      "n_books": 1727,
+      "share_filled": 0.3381586566299942,
+      "mean_slippage": 0.02187623233937437,
+      "mean_slippage_same_books": 0.005091230693070365
+    },
+    {
+      "stake": 100.0,
+      "n_books": 1727,
+      "share_filled": 0.24551244933410538,
+      "mean_slippage": 0.020486091105234545,
+      "mean_slippage_same_books": 0.0062434606288902725
+    },
+    {
+      "stake": 500.0,
+      "n_books": 1727,
+      "share_filled": 0.045744064852345105,
+      "mean_slippage": 0.023011885258227976,
+      "mean_slippage_same_books": 0.01466793639241998
+    },
+    {
+      "stake": 1000.0,
+      "n_books": 1727,
+      "share_filled": 0.016213086276780544,
+      "mean_slippage": 0.020780086617581028,
+      "mean_slippage_same_books": 0.020780086617581028
+    }
+  ],
+  "stale_quotes": [
+    {
+      "hours_old": 1,
+      "n": 1694,
+      "mean_abs_mid_error": 0.010782172373081465,
+      "mean_abs_ask_error": 0.01173081463990555
+    },
+    {
+      "hours_old": 2,
+      "n": 1715,
+      "mean_abs_mid_error": 0.01620379008746356,
+      "mean_abs_ask_error": 0.01711720116618076
+    },
+    {
+      "hours_old": 3,
+      "n": 1705,
+      "mean_abs_mid_error": 0.01806568914956012,
+      "mean_abs_ask_error": 0.018944868035190618
+    },
+    {
+      "hours_old": 4,
+      "n": 1705,
+      "mean_abs_mid_error": 0.019487096774193545,
+      "mean_abs_ask_error": 0.020456891495601176
+    },
+    {
+      "hours_old": 5,
+      "n": 1713,
+      "mean_abs_mid_error": 0.02081611208406305,
+      "mean_abs_ask_error": 0.021692352597781673
+    },
+    {
+      "hours_old": 6,
+      "n": 1705,
+      "mean_abs_mid_error": 0.022546627565982406,
+      "mean_abs_ask_error": 0.023536070381231674
+    },
+    {
+      "hours_old": 7,
+      "n": 1694,
+      "mean_abs_mid_error": 0.02399173553719008,
+      "mean_abs_ask_error": 0.02511865407319953
+    },
+    {
+      "hours_old": 8,
+      "n": 1694,
+      "mean_abs_mid_error": 0.026403187721369542,
+      "mean_abs_ask_error": 0.02739964580873672
+    },
+    {
+      "hours_old": 9,
+      "n": 1672,
+      "mean_abs_mid_error": 0.02715041866028708,
+      "mean_abs_ask_error": 0.02819497607655503
+    },
+    {
+      "hours_old": 10,
+      "n": 1661,
+      "mean_abs_mid_error": 0.02846146899458158,
+      "mean_abs_ask_error": 0.029509331727874774
+    },
+    {
+      "hours_old": 11,
+      "n": 1691,
+      "mean_abs_mid_error": 0.029295978710822002,
+      "mean_abs_ask_error": 0.030296274393849798
+    },
+    {
+      "hours_old": 12,
+      "n": 1672,
+      "mean_abs_mid_error": 0.02913397129186603,
+      "mean_abs_ask_error": 0.03025657894736842
+    }
+  ],
+  "kelly": {
+    "fraction": 0.1,
+    "n_events": 156,
+    "mean_stake_share_joint": 0.04535530633893618,
+    "mean_stake_share_separate": 0.03404591794296978,
+    "mean_positions_joint": 6.544871794871795,
+    "mean_positions_separate": 5.294871794871795
+  }
+}

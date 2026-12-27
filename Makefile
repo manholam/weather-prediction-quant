@@ -1,4 +1,4 @@
-.PHONY: demo test badges fetch sample bench site skill
+.PHONY: demo test badges fetch sample bench site skill agent-check
 
 # Local gate: lint, strict typing, tests with coverage.
 test:
@@ -37,3 +37,8 @@ sample:
 # Rolling out-of-sample forecast skill of the three models -> reports/forecast_skill.json.
 skill:
 	uv run python -m weather_pm_quant.forecast.skill
+
+# Agent files refer to things that exist, and a planted look-ahead bug is caught by the tests.
+agent-check:
+	uv run python scripts/check_agent_layer.py
+	uv run python scripts/planted_lookahead.py

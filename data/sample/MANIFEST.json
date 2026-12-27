@@ -180,6 +180,196 @@
       "fetched_at": "2026-10-26T10:18:29+00:00",
       "rows": 11,
       "sha256": "9fa3b020feb867e2f3f02ebe00fad09ce8c3a602633617e38b00e1cd63a93085"
+    },
+    {
+      "path": "polymarket/events.parquet",
+      "url": "https://polymarket.com/tos",
+      "licence": "Polymarket order books and settlements, from the author's own archive of the public order-book feed; past books cannot be fetched again. Polymarket's terms of use apply: https://polymarket.com/tos",
+      "fetched_at": "2026-12-27T06:58:11+00:00",
+      "rows": 1749,
+      "sha256": "131cad3e70bf6ac985ed5b2e92ceaeec1a7bc11e26b54f23613c538545bf69a4",
+      "window": {
+        "start": "2026-08-24",
+        "end": "2026-10-15"
+      },
+      "cities": "New York, Chicago and London, from the repository's original design",
+      "decision_time_utc": {
+        "London": "00:00",
+        "New York": "06:00",
+        "Chicago": "06:00"
+      },
+      "excluded": [
+        {
+          "city": "Chicago",
+          "target_date": "2026-09-01",
+          "reason": "no complete book in the hour before the decision"
+        },
+        {
+          "city": "New York",
+          "target_date": "2026-09-01",
+          "reason": "no complete book in the hour before the decision"
+        }
+      ],
+      "extraction": "The 11 buckets of each daily-maximum event: whole-degree bounds and unit from the bucket label, the settled outcome, and the taker fee rate as recorded then."
+    },
+    {
+      "path": "polymarket/decision_books.parquet",
+      "url": "https://polymarket.com/tos",
+      "licence": "Polymarket order books and settlements, from the author's own archive of the public order-book feed; past books cannot be fetched again. Polymarket's terms of use apply: https://polymarket.com/tos",
+      "fetched_at": "2026-12-27T06:58:11+00:00",
+      "rows": 17270,
+      "sha256": "08fd74529213986c727e31ba1382e50fc0c75395a2d2fd7fb086be3648901bdd",
+      "extraction": "Each bucket's latest YES book known at or before the decision, up to 10 price levels a side, kept when all 11 are under one hour old. A book is known at the later of when it was received and the venue's own time."
+    },
+    {
+      "path": "polymarket/hourly_top.parquet",
+      "url": "https://polymarket.com/tos",
+      "licence": "Polymarket order books and settlements, from the author's own archive of the public order-book feed; past books cannot be fetched again. Polymarket's terms of use apply: https://polymarket.com/tos",
+      "fetched_at": "2026-12-27T06:58:11+00:00",
+      "rows": 42933,
+      "sha256": "c01979288a7a6acaa054492164a51d414e2b875a56d2b16ab5e40b2cd7c8bb1b",
+      "extraction": "Best bid and ask of each bucket's latest YES book in each hour from 0 to 24 before the decision, under the same rule for when a book is known."
+    },
+    {
+      "path": "metar_tmax.parquet",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py",
+      "licence": "Source reports from the Iowa Environmental Mesonet (IEM) archive, whose materials 'are in the public domain and may be used freely by anyone for any lawful purpose' (https://mesonet.agron.iastate.edu/disclaimer.php); attribution: Iowa Environmental Mesonet, Iowa State University.",
+      "fetched_at": "2026-12-27T07:07:44+00:00",
+      "rows": 3332,
+      "sha256": "e96946406e2114aa6454940ed7118ba4bd778ee7794fcefecd44982391be2581",
+      "window": {
+        "start": "2023-10-01",
+        "end": "2026-10-15"
+      },
+      "missing_dates": {
+        "KLGA": [
+          "2024-06-30"
+        ],
+        "KORD": [],
+        "EGLC": []
+      }
+    },
+    {
+      "path": "openmeteo_airport_dayahead_tmax.parquet",
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast",
+      "licence": "Open-Meteo.com, CC BY 4.0 (https://open-meteo.com/en/licence), non-commercial free tier; upstream NOAA NCEP GFS (public domain). Daily maxima derived from hourly values.",
+      "fetched_at": "2026-12-27T06:59:36+00:00",
+      "rows": 3268,
+      "sha256": "9b671b8faa2360579365b58beda14db6339f57a3002b1236eba647a160f69596",
+      "window": {
+        "start": "2023-10-01",
+        "end": "2026-10-15"
+      },
+      "model": "gfs_global",
+      "variable": "temperature_2m_previous_day1",
+      "available_at_decision_time": true,
+      "dropped_dates": {
+        "New York": [
+          "2023-12-29",
+          "2023-12-30",
+          "2023-12-31",
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-06",
+          "2024-01-07",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-13",
+          "2024-01-14",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19"
+        ],
+        "Chicago": [
+          "2023-12-29",
+          "2023-12-30",
+          "2023-12-31",
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-06",
+          "2024-01-07",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-13",
+          "2024-01-14",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19"
+        ],
+        "London": [
+          "2023-12-30",
+          "2023-12-31",
+          "2024-01-01",
+          "2024-01-02",
+          "2024-01-03",
+          "2024-01-04",
+          "2024-01-05",
+          "2024-01-06",
+          "2024-01-07",
+          "2024-01-08",
+          "2024-01-09",
+          "2024-01-10",
+          "2024-01-11",
+          "2024-01-12",
+          "2024-01-13",
+          "2024-01-14",
+          "2024-01-15",
+          "2024-01-16",
+          "2024-01-17",
+          "2024-01-18",
+          "2024-01-19"
+        ]
+      }
+    },
+    {
+      "path": "openmeteo_airport_sameday_tmax.parquet",
+      "url": "https://previous-runs-api.open-meteo.com/v1/forecast",
+      "licence": "Open-Meteo.com, CC BY 4.0 (https://open-meteo.com/en/licence), non-commercial free tier; upstream NOAA NCEP GFS (public domain). Daily maxima derived from hourly values.",
+      "fetched_at": "2026-12-27T07:00:06+00:00",
+      "rows": 3333,
+      "sha256": "b251ea11b1bb1993738827597f943864d7053ca2002e39a95ef809fcd43ff8d1",
+      "window": {
+        "start": "2023-10-01",
+        "end": "2026-10-15"
+      },
+      "model": "gfs_global",
+      "variable": "temperature_2m",
+      "available_at_decision_time": false,
+      "dropped_dates": {
+        "New York": [],
+        "Chicago": [],
+        "London": []
+      }
+    },
+    {
+      "path": "gfs_publication_times.parquet",
+      "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/",
+      "licence": "NOAA GFS through NOAA Open Data Dissemination: 'open to the public and can be used as desired'; NOAA requests attribution (https://registry.opendata.aws/noaa-gfs-bdp-pds/). Only object times are stored.",
+      "fetched_at": "2026-12-27T07:21:33+00:00",
+      "rows": 4448,
+      "sha256": "c375076f5c75f2136037ebb38ae3b743bdf81f45dbac88404e39cf49855cc810",
+      "forecast_hour": 30,
+      "cycles": {
+        "first": "2023-09-30T00:00:00+00:00",
+        "last": "2026-10-15T18:00:00+00:00"
+      },
+      "absent_cycles": []
     }
   ]
 }

@@ -1,0 +1,109 @@
+{
+  "last_scored_date_allowed": "2026-08-23",
+  "inputs": {
+    "honest": [
+      "metar_tmax.parquet",
+      "openmeteo_airport_dayahead_tmax.parquet"
+    ],
+    "look_ahead": [
+      "metar_tmax.parquet",
+      "openmeteo_airport_sameday_tmax.parquet"
+    ]
+  },
+  "input_sha256": {
+    "metar_tmax.parquet": "e96946406e2114aa6454940ed7118ba4bd778ee7794fcefecd44982391be2581",
+    "openmeteo_airport_dayahead_tmax.parquet": "9b671b8faa2360579365b58beda14db6339f57a3002b1236eba647a160f69596",
+    "openmeteo_airport_sameday_tmax.parquet": "b251ea11b1bb1993738827597f943864d7053ca2002e39a95ef809fcd43ff8d1"
+  },
+  "honest": {
+    "pooled_standardised_crps": {
+      "climatology": 0.6232272476948011,
+      "raw_nwp": 0.2260695661029689,
+      "emos": 0.2026839881200138
+    },
+    "crpss": {
+      "definition": "1 - CRPS_EMOS / CRPS_reference, ratio of pooled standardised means",
+      "emos_vs_raw_nwp": 0.10344416714766269,
+      "emos_vs_climatology": 0.6747831727998042
+    },
+    "dm_test": {
+      "comparison": "emos_vs_raw_nwp",
+      "loss": "pooled standardised CRPS, mean over cities per date",
+      "statistic": -6.179544936149279,
+      "p_value": 1.0982211555768677e-09,
+      "two_sided": true,
+      "mean_diff_emos_minus_raw": -0.023385577982955114,
+      "n_dates": 692,
+      "horizon": 1,
+      "newey_west_lags": 6,
+      "lag_rule": "floor(4 * (n / 100) ** (2 / 9))",
+      "hln_correction": true,
+      "hac_se_mean_diff": 0.0037843527678152306,
+      "hac_ci_95_mean_diff": [
+        -0.030815787568901732,
+        -0.015955368397008497
+      ],
+      "hac_ci": "Newey-West (same lags as the test), HLN-scaled, Student-t quantile",
+      "bootstrap_ci_95_mean_diff": [
+        -0.027581877011484655,
+        -0.019147077594529553
+      ],
+      "bootstrap_se_mean_diff": 0.0021552504300136155,
+      "bootstrap": "date-clustered percentile (independent dates, no serial correlation)",
+      "bootstrap_replicates": 2000,
+      "bootstrap_seed": 20261026
+    },
+    "sample": {
+      "cities": [
+        "Chicago",
+        "London",
+        "New York"
+      ],
+      "first_scored_date": "2024-10-01",
+      "last_scored_date": "2026-08-23",
+      "n_scored_dates": 692,
+      "n_city_days": 2076
+    },
+    "design": {
+      "training_window_days": 365,
+      "training_gap_days": 1,
+      "climatology": "day-of-year mean and sd, +/-15 days, training window",
+      "raw_nwp": "N(nwp, rmse^2), rmse of the raw error over the training window",
+      "emos": "N(a + b * nwp, c), minimum mean CRPS over the training window",
+      "standardisation": "CRPS / climatological sd of the same day and training window",
+      "quality_flagged_observations": "none: the airport file carries no flag",
+      "information": "as-of read when the target forecast became known; truth read after",
+      "truth": "airport daily maximum from METAR reports"
+    }
+  },
+  "look_ahead": {
+    "label": "deliberate leak, descriptive: the same-day forecast replaces the day-ahead",
+    "pooled_standardised_crps": {
+      "climatology": 0.6232272476948011,
+      "raw_nwp": 0.16849624512776767,
+      "emos": 0.1453558657651854
+    },
+    "crpss": {
+      "definition": "1 - CRPS_EMOS / CRPS_reference, ratio of pooled standardised means",
+      "emos_vs_raw_nwp": 0.13733468864564524,
+      "emos_vs_climatology": 0.7667690777275399
+    },
+    "sample": {
+      "cities": [
+        "Chicago",
+        "London",
+        "New York"
+      ],
+      "first_scored_date": "2024-10-01",
+      "last_scored_date": "2026-08-23",
+      "n_scored_dates": 692,
+      "n_city_days": 2076
+    }
+  },
+  "false_skill_from_look_ahead": {
+    "definition": "1 - pooled CRPS with look-ahead / honest pooled CRPS, same city-days",
+    "climatology": 0.0,
+    "raw_nwp": 0.25467081645557743,
+    "emos": 0.28284485067899456
+  }
+}

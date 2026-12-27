@@ -14,7 +14,7 @@ All market results are synthetic by design; real data is used for forecast skill
 
 Companion code to the working paper *Edge or Noise at Small n*. [Read the paper (PDF)](https://manholam.com/research-paper.pdf).
 
-**Who / where:** Manho Lam · [site](https://manholam.com) · [CV](https://manholam.com/cv.pdf) · [paper (PDF)](https://manholam.com/research-paper.pdf) · [this repo](https://github.com/manholam/weather-prediction-quant)
+**Who / where:** Manho Lam · [site](https://manholam.com) · [paper (PDF)](https://manholam.com/research-paper.pdf) · [this repo](https://github.com/manholam/weather-prediction-quant)
 
 > **What this repository does and does not reproduce**
 >

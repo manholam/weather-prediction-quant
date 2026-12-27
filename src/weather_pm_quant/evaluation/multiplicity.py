@@ -1,4 +1,4 @@
-"""Multiple testing: Benjamini-Hochberg and the max-statistic hurdle for many screened cells."""
+"""Multiple testing: Benjamini-Hochberg, Holm and the max-statistic hurdle for many tests."""
 
 from __future__ import annotations
 
@@ -25,6 +25,24 @@ def benjamini_hochberg(p: ArrayLike, q: float = 0.10) -> NDArray[np.bool_]:
     if passing.size == 0:
         return np.zeros(m, dtype=np.bool_)
     return np.asarray(pa <= ordered[passing[-1]], dtype=np.bool_)
+
+
+def holm_bonferroni(p: ArrayLike, alpha: float = 0.05) -> NDArray[np.bool_]:
+    """Holm (1979) step-down procedure: the rejection mask, in input order.
+
+    With sorted p-values ``p_(1) <= ... <= p_(m)``, reject in that order while
+    ``p_(i) <= alpha / (m - i + 1)`` and stop at the first failure. Controls the family-wise
+    error rate at ``alpha`` under any dependence between the tests.
+    """
+    pa = np.asarray(p, dtype=np.float64).ravel()
+    if not 0.0 < alpha < 1.0 or not np.all((pa >= 0.0) & (pa <= 1.0)):
+        raise ValueError("need 0 < alpha < 1 and p-values in [0, 1]")
+    ordered = np.sort(pa)
+    failing = np.flatnonzero(ordered > alpha / np.arange(pa.size, 0, -1))
+    n_rejected = int(failing[0]) if failing.size else pa.size
+    if n_rejected == 0:
+        return np.zeros(pa.size, dtype=np.bool_)
+    return np.asarray(pa <= ordered[n_rejected - 1], dtype=np.bool_)
 
 
 def max_stat_hurdle(m: int) -> float:

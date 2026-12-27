@@ -139,11 +139,16 @@ def build_sample(
             for p in fixture_paths
         ),
     ]
+    manifest_path = sample_dir / "MANIFEST.json"
+    if manifest_path.exists():  # keep the entries of files that other entry points write
+        ours = {f["path"] for f in files}
+        previous = json.loads(manifest_path.read_text())["files"]
+        files += [f for f in previous if f["path"] not in ours]
     manifest = {
         "window": {"start": WINDOW_START.isoformat(), "end": WINDOW_END.isoformat()},
         "files": files,
     }
-    (sample_dir / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest
 
 
