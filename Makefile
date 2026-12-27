@@ -12,31 +12,33 @@ badges:
 	uv run pytest --cov --cov-report=json -q > build/pytest_output.txt || (cat build/pytest_output.txt; exit 1)
 	uv run python -m weather_pm_quant.reporting.readme badges-from-run build/pytest_output.txt coverage.json
 
-# Offline end-to-end run (about a minute): skill study, backtest studies, companion demos, figures, page
-# grids, report, README results, and a tolerance check of curated metrics against
-# reports/golden_metrics.json.
+# Offline end-to-end run (under a minute): skill and resampling studies, descriptive tables, a check
+# that the committed market result matches its data and code, figures, report, README results, and a
+# tolerance check of curated metrics against reports/golden_metrics.json.
 demo:
 	uv run python -m weather_pm_quant.reporting.demo
 
-# Timing of the bootstrap and power-curve steps against their time budgets.
+# Time of each study step of the demo against its budget; writes no committed file.
 bench:
 	uv run python -m weather_pm_quant.reporting.bench
 
-# Static Pages artifact (page + JSON grids) in build/site.
+# Static Pages artifact (page + figures) in build/site.
 site:
-	uv run python -m weather_pm_quant.reporting.site build
+	uv run python -m weather_pm_quant.reporting.site
 
 # Live Polymarket snapshot (public Gamma/CLOB APIs) into the gitignored data/raw/ (optional).
 fetch:
 	uv run python -m weather_pm_quant.ingest.fetch
 
-# Rebuild the committed real-data sample and data/sample/MANIFEST.json from NOAA and Open-Meteo.
+# Rebuild the airport forecast files and GFS file times from their public sources, and their entries
+# in data/sample/MANIFEST.json. WARNING: this overwrites inputs of the market study, so `make demo`
+# then fails its check; `git checkout data/sample` restores them.
 sample:
-	uv run python -m weather_pm_quant.ingest.sample
+	uv run python -m weather_pm_quant.ingest.airports
 
-# Rolling out-of-sample forecast skill of the three models -> reports/forecast_skill.json.
+# Out-of-sample forecast skill at the three airports -> reports/airport_skill.json.
 skill:
-	uv run python -m weather_pm_quant.forecast.skill
+	uv run python -m weather_pm_quant.studies.airport_skill
 
 # Agent files refer to things that exist, and a planted look-ahead bug is caught by the tests.
 agent-check:

@@ -1,8 +1,7 @@
-"""Joint Kelly on mutually exclusive outcomes: closed form, optimality, holdings and the demo."""
+"""Joint Kelly on mutually exclusive outcomes: closed form, optimality and holdings."""
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -11,9 +10,6 @@ from numpy.typing import NDArray
 
 from weather_pm_quant.backtest.joint_kelly import joint_kelly
 from weather_pm_quant.backtest.kelly import kelly_fraction
-from weather_pm_quant.companion import joint_kelly as demo
-from weather_pm_quant.companion.registry import CompanionSettings
-from weather_pm_quant.jsonsafe import clean_json
 
 # Four outcomes and three nested "at or above" contracts, all with an edge.
 PROBS = np.array([0.1, 0.3, 0.4, 0.2])
@@ -166,34 +162,6 @@ def test_rejects_bad_inputs(bad: dict[str, Any]) -> None:
         joint_kelly(**(args | bad))
 
 
-def test_demo_results_and_figure(tmp_path: Path) -> None:
-    res = clean_json(demo.run(CompanionSettings().scaled(0.04)))
-    assert res["headline_fraction"] == 0.1
-    assert res["fractions"] == [0.1, 0.25, 0.5, 1.0]
-    assert res["n_reps"] == 20
-    joint, indep = res["sizing"]["joint"], res["sizing"]["independent"]
-    assert joint["expected_log_growth"][-1] >= indep["expected_log_growth"][-1]
-    equal = res["sizing"]["independent_equal_spend"]
-    np.testing.assert_allclose(equal["spend"], joint["spend"], rtol=1e-6)
-    np.testing.assert_allclose(
-        np.array(res["costs"]) @ np.array(equal["contracts"]).T, joint["spend"], 1e-5
-    )
-    assert joint["expected_log_growth"][-1] >= equal["expected_log_growth"][-1]
-    np.testing.assert_allclose(
-        res["sizing"]["independent_effective_fraction"],
-        np.array(indep["spend"]) / joint["spend"][-1],
-        rtol=1e-5,
-    )
-    assert all(v == 0.0 for v in res["no_edge"]["contracts"])
-    hold = res["holding"]
-    k = res["strikes"].index(hold["long_strike"])
-    assert hold["long_added_contracts"][k] < hold["base_contracts"][k]
-    assert sum(hold["hedge_added_contracts"]) > sum(hold["base_contracts"])
-    path = tmp_path / "figures" / "joint_kelly.png"
-    demo.plot(res, path)
-    assert path.stat().st_size > 0
-
-
 def test_an_unwanted_contract_is_exactly_zero_beside_a_wanted_one() -> None:
     res = joint_kelly([0.6, 0.4], np.eye(2), [0.5, 0.6], 100.0, fraction=1.0)
     assert res.contracts[0] > 1.0
@@ -205,3 +173,18 @@ def test_duplicate_contracts_do_not_break_the_solver() -> None:
     # split in proportion to the probabilities, so wealth is cash * p_k / cost_k.
     res = joint_kelly([0.6, 0.4], [[1, 0], [1, 0], [0, 1]], [0.1, 0.1, 0.2], 100.0, fraction=1.0)
     np.testing.assert_allclose(res.wealth, [600.0, 200.0], rtol=1e-6)
+
+
+def test_binary_kelly_by_hand() -> None:
+    # (0.5 - 0.3) / (1 - 0.3), then a tenth of it; nothing without an edge
+    assert kelly_fraction(0.5, 0.3) == pytest.approx(2 / 7)
+    assert kelly_fraction(0.5, 0.3, 0.1) == pytest.approx(0.2 / 7)
+    assert kelly_fraction(0.3, 0.3) == 0.0
+
+
+@pytest.mark.parametrize(
+    "p,price,fraction", [(0.5, 0.0, 1.0), (0.5, 1.0, 1.0), (1.5, 0.5, 1.0), (0.5, 0.5, 0.0)]
+)
+def test_binary_kelly_rejects_bad_inputs(p: float, price: float, fraction: float) -> None:
+    with pytest.raises(ValueError):
+        kelly_fraction(p, price, fraction)

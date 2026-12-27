@@ -1,15 +1,14 @@
-"""Tests for the Polymarket parsers on synthetic fixtures (no network)."""
+"""Tests for the Polymarket parsers on small hand-made inputs (no network)."""
 
 from __future__ import annotations
 
 import json
 from datetime import UTC, date, datetime
-from pathlib import Path
 from typing import Any
 
 import pytest
+from polymarket_sample import CITIES, event_and_books
 
-from weather_pm_quant.ingest.fixtures import FIXTURE_CITIES, SEED, write_fixtures
 from weather_pm_quant.ingest.polymarket import (
     event_slug,
     fetch_books,
@@ -20,14 +19,6 @@ from weather_pm_quant.ingest.polymarket import (
     snapshot_rows,
     yes_token_id,
 )
-
-FIXTURES = Path(__file__).resolve().parent.parent / "data" / "sample" / "polymarket_fixtures"
-
-
-def _load(slug: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    event = json.loads((FIXTURES / f"gamma_event_{slug}.json").read_text())[0]
-    books = json.loads((FIXTURES / f"clob_books_{slug}.json").read_text())
-    return event, books
 
 
 class TestBucketLabels:
@@ -85,21 +76,21 @@ class TestParseBook:
 
 
 class TestParseEvent:
-    @pytest.mark.parametrize("city", [c.slug for c in FIXTURE_CITIES])
-    def test_fixture_events_parse_into_valid_snapshots(self, city: str) -> None:
-        event, books = _load(city)
+    @pytest.mark.parametrize("city", list(CITIES))
+    def test_events_parse_into_valid_snapshots(self, city: str) -> None:
+        event, books = event_and_books(city)
         snap = parse_event(event, books, city=city)
-        assert len(snap.quotes) == 11
+        assert len(snap.quotes) == 4
         assert snap.target_local_date == date(2026, 1, 15)
         assert snap.known_at.tzinfo is not None
         assert snap.quotes[0].bucket.lower is None
         assert snap.quotes[-1].bucket.upper is None
-        assert abs(snap.overround) < 0.5  # mids of a roughly normalised book
-        # Tails have no bids in the fixtures: the parser maps that to bid 0, size 0.
+        assert snap.overround == pytest.approx(0.02 + 0.22 + 0.425 + 0.315 - 1.0)
+        # The first bucket has no bid: the parser maps that to bid 0, size 0.
         assert (snap.quotes[0].bid, snap.quotes[0].bid_size) == (0.0, 0.0)
 
     def test_bucket_order_follows_threshold_not_list_order(self) -> None:
-        event, books = _load("london")
+        event, books = event_and_books("london")
         event["markets"] = event["markets"][::-1]
         snap = parse_event(event, books, city="London")
         lows = [q.bucket.lower for q in snap.quotes]
@@ -107,13 +98,13 @@ class TestParseEvent:
         assert lows[1:] == sorted(x for x in lows[1:] if x is not None)
 
     def test_known_at_is_latest_book_timestamp(self) -> None:
-        event, books = _load("london")
+        event, books = event_and_books("london")
         latest = max(int(b["timestamp"]) for b in books)
         snap = parse_event(event, books, city="London")
         assert snap.known_at == datetime.fromtimestamp(latest / 1000, UTC)
 
     def test_missing_book_and_yes_token_are_errors(self) -> None:
-        event, books = _load("nyc")
+        event, books = event_and_books("nyc")
         with pytest.raises(ValueError, match="no book"):
             parse_event(event, books[1:], city="NYC")
         bad = json.loads(json.dumps(event))
@@ -124,9 +115,9 @@ class TestParseEvent:
             parse_event({**event, "markets": []}, books, city="NYC")
 
     def test_non_tiling_grid_is_rejected(self) -> None:
-        event, books = _load("london")
+        event, books = event_and_books("london")
         bad = json.loads(json.dumps(event))
-        del bad["markets"][4]
+        del bad["markets"][2]
         with pytest.raises(ValueError, match="tile"):
             parse_event(bad, books, city="London")
         no_tail = json.loads(json.dumps(event))
@@ -135,7 +126,7 @@ class TestParseEvent:
             parse_event(no_tail, books, city="London")
 
     def test_yes_token_and_json_string_fields(self) -> None:
-        event, _ = _load("nyc")
+        event, _ = event_and_books("nyc")
         m = event["markets"][0]
         assert isinstance(m["outcomes"], str)  # live shape: JSON-encoded string
         assert yes_token_id(m) == json.loads(m["clobTokenIds"])[0]
@@ -144,22 +135,11 @@ class TestParseEvent:
             yes_token_id({**m, "outcomes": "42"})
 
     def test_snapshot_rows_have_known_at_on_every_row(self) -> None:
-        event, books = _load("chicago")
+        event, books = event_and_books("chicago")
         df = snapshot_rows(parse_event(event, books, city="Chicago"))
-        assert len(df) == 11
+        assert len(df) == 4
         assert df["known_at_utc"].notna().all()
-        assert df["bucket_index"].tolist() == list(range(11))
-
-
-class TestFixtures:
-    def test_committed_fixtures_regenerate_exactly_from_seed(self, tmp_path: Path) -> None:
-        for path in write_fixtures(tmp_path, SEED):
-            assert path.read_text() == (FIXTURES / path.name).read_text()
-
-    def test_fixtures_contain_no_live_identifiers(self) -> None:
-        text = "".join(p.read_text() for p in FIXTURES.glob("*.json"))
-        assert "polymarket" not in text.lower()
-        assert "synthetic" in text
+        assert df["bucket_index"].tolist() == list(range(4))
 
 
 class TestLiveShape:
@@ -171,7 +151,7 @@ class TestLiveShape:
         )
 
     def test_fetch_event_and_books(self) -> None:
-        event, books = _load("london")
+        event, books = event_and_books("london")
         seen: dict[str, Any] = {}
 
         class Resp:

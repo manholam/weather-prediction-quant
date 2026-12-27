@@ -11,10 +11,10 @@ reported whichever way it falls.
 ```
 uv sync            # install; uv provides Python 3.12
 make test          # ruff, mypy --strict on src, pytest with coverage
-make skill         # forecast skill study -> reports/forecast_skill.json
-make demo          # offline end-to-end run: studies, golden check, figures, REPORT and README results
+make skill         # forecast skill study -> reports/airport_skill.json
+make demo          # offline end-to-end run: studies, market result check, figures, REPORT, README
 make agent-check   # agent files refer to real things; a planted look-ahead bug is caught
-make sample        # rebuild the committed data sample from its public sources (network)
+make sample        # rebuild the forecast files and GFS file times from public sources (network)
 ```
 
 For one test file: `uv run pytest tests/test_store.py`.
@@ -28,10 +28,11 @@ Folders under `src/weather_pm_quant/`. Read a module's docstring before changing
 | store | append-only Parquet tables with as-of reads |
 | ingest | download, parsing and checks of public data; sets `known_at_utc` |
 | forecast | forecast models and the rolling skill study |
-| evaluation | proper scores, calibration, tests and intervals that allow for dependence |
-| markets | outcome buckets, removing the margin from quotes, implied distributions |
-| backtest | replay in time order, fills, fees, sizing |
-| reporting | report, README results, figures, golden check |
+| evaluation | proper scores, tests and intervals that allow for dependence, multiple testing |
+| markets | settlement buckets, removing the margin from quotes |
+| backtest | fees, filling down an order book, Kelly sizing |
+| studies | the four studies on the committed data; the market study is run once and never rerun |
+| reporting | report, README results, figures, golden check, market result check, page |
 
 Data sources, and how each `known_at_utc` is set, are in `docs/sources.md`.
 

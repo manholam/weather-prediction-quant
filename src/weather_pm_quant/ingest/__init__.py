@@ -1,1 +1,1 @@
-"""Ingest of truth (NOAA GHCN-Daily), forecasts (Open-Meteo Previous-Runs) and market snapshots."""
+"""Ingest of public data: airport maxima, GFS forecasts and file times, Polymarket books."""

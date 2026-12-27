@@ -11,22 +11,15 @@ from scipy import stats
 from scipy.integrate import quad
 
 from weather_pm_quant.evaluation import (
-    brier_score,
     crps_gaussian,
     date_cluster_bootstrap,
     diebold_mariano,
     hln_factor,
     lmsr_cost,
     lmsr_prices,
-    log_score,
     log_score_categorical,
     mean_by_group,
-    murphy_decomposition,
     newey_west_variance,
-    pit_gaussian,
-    pit_histogram,
-    reliability_curve,
-    simulate_lmsr,
     standardise,
     standardised_crps_gaussian,
 )
@@ -42,42 +35,15 @@ def _crps_by_integration(mu: float, sigma: float, y: float) -> float:
 
 
 class TestScores:
-    def test_brier_values(self) -> None:
-        np.testing.assert_allclose(brier_score([0.2, 0.9, 0.5], [0, 1, 1]), [0.04, 0.01, 0.25])
-
-    def test_log_score_values(self) -> None:
-        np.testing.assert_allclose(log_score([0.8, 0.8], [1, 0]), [-math.log(0.8), -math.log(0.2)])
-
-    def test_log_score_clipped_not_infinite(self) -> None:
-        s = log_score([0.0, 1.0], [1, 0], eps=1e-9)
-        np.testing.assert_allclose(s, -math.log(1e-9))
-
-    def test_binary_scores_are_proper(self) -> None:
-        # E[score] under truth q is minimised by reporting p = q.
-        q = 0.3
-        grid = np.linspace(0.01, 0.99, 99)
-        for rule in (brier_score, log_score):
-            expected = q * rule(grid, 1) + (1 - q) * rule(grid, 0)
-            assert grid[np.argmin(expected)] == pytest.approx(q, abs=0.011)
-
     def test_categorical_log_score(self) -> None:
         probs = np.array([[0.5, 0.25, 0.25], [0.1, 0.2, 0.7]])
         np.testing.assert_allclose(
             log_score_categorical(probs, np.array([0, 2])), [-math.log(0.5), -math.log(0.7)]
         )
 
-    def test_binary_log_score_matches_categorical(self) -> None:
-        p = np.array([0.3, 0.6])
-        y = np.array([1, 0])
-        probs = np.column_stack([1 - p, p])
-        np.testing.assert_allclose(log_score(p, y), log_score_categorical(probs, y))
-
     @pytest.mark.parametrize(
         "call",
         [
-            lambda: brier_score([1.2], [1]),
-            lambda: brier_score([0.5], [2]),
-            lambda: log_score([0.5], [1], eps=0.0),
             lambda: log_score_categorical([[0.5, 0.4]], [0]),
             lambda: log_score_categorical([[0.5, 0.5]], [2]),
             lambda: log_score_categorical([[0.5, 0.5]], [0.0]),
@@ -104,7 +70,7 @@ class TestScores:
             _crps_by_integration(mu, sigma, y), rel=1e-6
         )
 
-    def test_crps_is_proper_under_simulation(self) -> None:
+    def test_crps_is_proper_on_random_draws(self) -> None:
         y = np.random.default_rng(1).normal(0.0, 1.0, 200_000)
         truth = crps_gaussian(0.0, 1.0, y).mean()
         for mu, sigma in [(0.3, 1.0), (0.0, 1.5), (0.0, 0.7)]:
@@ -136,95 +102,6 @@ class TestScores:
         np.testing.assert_allclose(means, [4.0, 2.0, 5.0])
         with pytest.raises(ValueError):
             mean_by_group([1, 2], [1.0])
-
-
-class TestCalibration:
-    def test_hand_computed_murphy(self) -> None:
-        p = [0.2, 0.2, 0.8, 0.8]
-        y = [0, 1, 1, 1]
-        m = murphy_decomposition(p, y, n_bins=2)
-        assert m.reliability == pytest.approx(0.065)
-        assert m.resolution == pytest.approx(0.0625)
-        assert m.uncertainty == pytest.approx(0.1875)
-        assert m.brier == pytest.approx(0.19)
-        assert m.within_bin == pytest.approx(0.0, abs=1e-12)
-
-    def test_identity_exact_for_binned_forecasts(self) -> None:
-        rng = np.random.default_rng(3)
-        p = rng.uniform(size=5000)
-        y = (rng.uniform(size=5000) < p).astype(float)
-        m = murphy_decomposition(p, y, n_bins=10)
-        curve = reliability_curve(p, y, n_bins=10)
-        # Independent route: Brier score of each forecast replaced by its bin mean.
-        idx = np.minimum((p * 10).astype(int), 9)
-        binned = float(np.mean((curve.mean_forecast[idx] - y) ** 2))
-        assert binned == pytest.approx(m.reliability - m.resolution + m.uncertainty, abs=1e-12)
-        # And the unbinned score differs only by the within-bin term.
-        assert m.brier == pytest.approx(
-            m.reliability - m.resolution + m.uncertainty + m.within_bin, abs=1e-12
-        )
-        assert m.brier == pytest.approx(float(brier_score(p, y).mean()))
-
-    def test_calibrated_forecasts_have_small_reliability(self) -> None:
-        rng = np.random.default_rng(4)
-        p = rng.uniform(size=50_000)
-        y = (rng.uniform(size=50_000) < p).astype(float)
-        assert murphy_decomposition(p, y).reliability < 5e-4
-
-    def test_miscalibrated_forecasts_have_large_reliability(self) -> None:
-        rng = np.random.default_rng(5)
-        q = rng.uniform(0.2, 0.8, size=20_000)
-        y = (rng.uniform(size=q.size) < q).astype(float)
-        over = np.clip(0.5 + 2.0 * (q - 0.5), 0.0, 1.0)  # overconfident
-        assert murphy_decomposition(over, y).reliability > 0.02
-
-    def test_reliability_curve_values(self) -> None:
-        c = reliability_curve([0.05, 0.15, 0.95, 1.0], [0, 1, 1, 1], n_bins=10)
-        assert list(c.counts) == [1, 1, 0, 0, 0, 0, 0, 0, 0, 2]
-        assert c.obs_frequency[0] == 0.0 and c.obs_frequency[1] == 1.0
-        assert math.isnan(c.mean_forecast[4])
-        assert c.mean_forecast[9] == pytest.approx(0.975)
-        np.testing.assert_allclose(c.bin_edges, np.linspace(0, 1, 11))
-
-    def test_pit_gaussian_values(self) -> None:
-        np.testing.assert_allclose(pit_gaussian(5.0, 2.0, [5.0, 7.0]), [0.5, stats.norm.cdf(1.0)])
-
-    def test_pit_flat_for_calibrated_forecast(self) -> None:
-        rng = np.random.default_rng(6)
-        mu = rng.normal(size=20_000)
-        y = mu + rng.normal(size=mu.size)
-        counts, density = pit_histogram(pit_gaussian(mu, 1.0, y))
-        assert counts.sum() == y.size
-        assert stats.chisquare(counts).pvalue > 0.001
-        assert density.mean() == pytest.approx(1.0)
-
-    def test_pit_shapes_diagnose_spread(self) -> None:
-        rng = np.random.default_rng(7)
-        y = rng.normal(size=20_000)
-        over_confident, _ = pit_histogram(pit_gaussian(0.0, 0.5, y))  # sigma too small: U shape
-        under_confident, _ = pit_histogram(pit_gaussian(0.0, 2.0, y))  # sigma too large: hump
-        assert over_confident[0] > 3 * over_confident[5]
-        assert over_confident[9] > 3 * over_confident[5]
-        assert under_confident[5] > 3 * under_confident[0]
-
-    def test_pit_histogram_includes_one(self) -> None:
-        counts, _ = pit_histogram([0.0, 1.0], n_bins=4)
-        assert list(counts) == [1, 0, 0, 1]
-
-    @pytest.mark.parametrize(
-        "call",
-        [
-            lambda: reliability_curve([0.5], [1], n_bins=0),
-            lambda: reliability_curve([0.5, 0.2], [1], n_bins=2),
-            lambda: murphy_decomposition([1.5], [1]),
-            lambda: murphy_decomposition([0.5], [0.5]),
-            lambda: pit_histogram([1.5]),
-            lambda: pit_gaussian(0.0, -1.0, 0.0),
-        ],
-    )
-    def test_invalid_inputs_raise(self, call: Callable[[], object]) -> None:
-        with pytest.raises(ValueError):
-            call()
 
 
 class TestDieboldMariano:
@@ -415,67 +292,8 @@ class TestLmsr:
         ]
         np.testing.assert_allclose(grad, lmsr_prices(q, 4.0), atol=1e-7)
 
-    @pytest.mark.parametrize("seed", range(5))
-    def test_trade_payoff_equals_log_score_difference(self, seed: int) -> None:
-        sim = simulate_lmsr(b=20.0, n_outcomes=5, n_trades=40, seed=seed)
-        np.testing.assert_allclose(sim.trade_payoffs, sim.log_score_gains, atol=1e-9)
-        manual = 20.0 * (np.log(sim.prices[1:, sim.outcome]) - np.log(sim.prices[:-1, sim.outcome]))
-        np.testing.assert_allclose(sim.trade_payoffs, manual, atol=1e-9)
-
-    @pytest.mark.parametrize("seed", range(5))
-    def test_maker_loss_telescopes_and_is_bounded(self, seed: int) -> None:
-        b, n = 20.0, 5
-        sim = simulate_lmsr(b=b, n_outcomes=n, n_trades=40, seed=seed)
-        final = sim.prices[-1, sim.outcome]
-        assert sim.maker_loss == pytest.approx(sim.trade_payoffs.sum(), abs=1e-8)
-        assert sim.maker_loss == pytest.approx(b * math.log(n * final), abs=1e-8)
-        assert sim.maker_loss <= b * math.log(n) + 1e-12
-
-    def test_trading_to_belief_maximises_expected_payoff(self) -> None:
-        # Propriety: a trader with belief r who moves prices p -> p' earns
-        # E_r[b (ln p'_j - ln p_j)], maximised exactly at p' = r.
-        b = 7.0
-        p = np.array([0.5, 0.3, 0.2])
-        r = np.array([0.2, 0.5, 0.3])
-
-        def expected(p_new: np.ndarray) -> float:
-            return float(b * np.sum(r * (np.log(p_new) - np.log(p))))
-
-        best = expected(r)
-        rng = np.random.default_rng(14)
-        for _ in range(200):
-            assert expected(rng.dirichlet(np.ones(3))) <= best + 1e-12
-        # and the cost-function route agrees: payoff of the actual trade, averaged under r
-        q = b * np.log(p)
-        q_new = b * np.log(r)
-        cost = lmsr_cost(q_new, b) - lmsr_cost(q, b)
-        direct = float(np.sum(r * ((q_new - q) - cost)))
-        assert direct == pytest.approx(best)
-
     def test_invalid_inputs(self) -> None:
         with pytest.raises(ValueError):
             lmsr_cost([0.0], 0.0)
         with pytest.raises(ValueError):
             lmsr_prices([0.0], -1.0)
-        with pytest.raises(ValueError):
-            simulate_lmsr(1.0, 1, 3)
-
-
-class TestPlots:
-    def test_diagrams_render(self) -> None:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-
-        from weather_pm_quant.evaluation.plots import plot_pit_histogram, plot_reliability
-
-        rng = np.random.default_rng(15)
-        p = rng.uniform(size=500)
-        y = (rng.uniform(size=500) < p).astype(float)
-        ax = plot_reliability(reliability_curve(p, y))
-        assert len(ax.get_lines()) >= 2
-        counts, _ = pit_histogram(rng.uniform(size=500))
-        ax2 = plot_pit_histogram(counts)
-        assert len(ax2.patches) == 10
-        plt.close("all")

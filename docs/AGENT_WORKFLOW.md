@@ -41,3 +41,9 @@ and share the author's blind spots, so its approval is not evidence that a resul
   as-of read there, and succeeds only if the tests fail. The working tree is not touched.
 - In Claude Code, ask for `lookahead-audit` on `src/weather_pm_quant/forecast/skill.py`, or ask
   `result-reviewer` whether the EMOS forecast beats the raw GFS forecast out of sample.
+
+## One real example
+
+The result reviewer was asked to refute the market result. It reproduced the result independently
+and found that no test would notice buckets in reversed order. The fix is
+[`tests/test_market_asymmetric.py`](../tests/test_market_asymmetric.py).

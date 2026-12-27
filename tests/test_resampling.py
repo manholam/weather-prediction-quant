@@ -1,7 +1,8 @@
-"""The resampling study on small hand-made inputs, and one short run on the committed data."""
+"""The resampling study on small hand-made inputs, and short runs on the committed data."""
 
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -132,16 +133,22 @@ def test_week_placebo_needs_the_week_shuffle_when_weeks_are_shared() -> None:
     assert res["week_shuffle"]["rate"] < 0.1
 
 
-def test_study_on_the_committed_data_and_its_plot(tmp_path: Path) -> None:
+def test_study_on_the_committed_data() -> None:
     res = rs.run(SAMPLE, n_sim=20)
     assert res["sample"]["last_date"] < "2026-08-24"
     assert len(res["weekday"]["tests"]) == 21
     assert res["power"] is None
-    rs.plot(res, tmp_path / "a.png")
     series = np.tile([1.0, 1.2], 300)
     with_power = rs.run(SAMPLE, series, _days(series.size), n_sim=20)
     assert with_power["power"]["share_rejecting"] == [1.0] * len(rs.LENGTHS)
-    rs.plot(with_power, tmp_path / "b.png")
     with pytest.raises(ValueError):
         rs.run(SAMPLE, score_diff=series, n_sim=20)
-    assert (tmp_path / "a.png").stat().st_size > 0 and (tmp_path / "b.png").stat().st_size > 0
+
+
+def test_written_power_uses_the_skill_study_differences(tmp_path: Path) -> None:
+    rs.write(SAMPLE, tmp_path / "r.json", n_sim=10)
+    power = json.loads((tmp_path / "r.json").read_text())["power"]
+    skill = json.loads((SAMPLE.parents[1] / "reports" / "airport_skill.json").read_text())
+    test = skill["honest"]["dm_test"]
+    assert power["n_dates"] == test["n_dates"]
+    assert power["full_mean_diff"] == pytest.approx(test["mean_diff_emos_minus_raw"], abs=2e-5)

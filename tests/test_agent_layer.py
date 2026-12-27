@@ -24,6 +24,7 @@ def _files() -> dict[str, str]:
         "tests/test_a.py": "class TestA:\n    def test_one(self): ...\n\ndef test_two(): ...\n",
         "CLAUDE.md": "Run `make check-all`. See tests/test_a.py::TestA::test_one.\n",
         "docs/AGENT_WORKFLOW.md": "[rules](../CLAUDE.md), `tests/`, docs/ANALYSIS_PLAN.md.\n",
+        "docs/ANALYSIS_PLAN.md": "The plan.\n",
         layer.REVIEWER: "---\nname: result-reviewer\ndescription: Reviews.\n"
         "tools: Read, Grep, Glob\n---\nBody\n",
     }
@@ -78,6 +79,14 @@ def test_a_broken_mention_is_reported(line: str, message: str) -> None:
     found = _problems(files)
     assert len(found) == 1
     assert message in found[0]
+
+
+def test_the_analysis_plan_must_be_tracked() -> None:
+    files = _files()
+    del files["docs/ANALYSIS_PLAN.md"]
+    assert _problems(files) == [
+        "docs/AGENT_WORKFLOW.md: docs/ANALYSIS_PLAN.md is not a tracked file or folder"
+    ]
 
 
 def test_prose_and_placeholders_are_not_mentions() -> None:

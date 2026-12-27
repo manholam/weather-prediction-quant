@@ -22,9 +22,18 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
-from weather_pm_quant.forecast.skill import N_BOOT, pooled_skill, rolling_forecasts
+from weather_pm_quant.evaluation import diebold_mariano, mean_by_group
+from weather_pm_quant.forecast.skill import (
+    N_BOOT,
+    hac_interval,
+    pooled_skill,
+    rolling_forecasts,
+    standardised_scores,
+)
 from weather_pm_quant.ingest.sample import sha256_file
 from weather_pm_quant.ingest.stations import TMAX_FILE
 from weather_pm_quant.store import Store
@@ -35,6 +44,7 @@ from weather_pm_quant.studies.public_forecast import (
 )
 
 LAST_SCORED_DATE = date(2026, 8, 23)  # the last day before the market slice
+ROBUSTNESS_LAGS = 30
 # NOT available at the decision time. Read by load_leaky_same_day_store and nothing else.
 LEAKY_SAME_DAY_FILE = "openmeteo_airport_sameday_tmax.parquet"
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -62,9 +72,32 @@ def _forecasts(load: Callable[[Store, Path], None], sample_dir: Path) -> pd.Data
         return scored_forecasts(store)
 
 
+def honest_forecasts(sample_dir: Path) -> pd.DataFrame:
+    """``scored_forecasts`` on the committed day-ahead files."""
+    return _forecasts(load_airport_store, sample_dir)
+
+
+def differences_by_date(forecasts: pd.DataFrame) -> tuple[list[date], NDArray[np.float64]]:
+    """EMOS minus raw GFS standardised CRPS, one value per date on which every city was scored."""
+    scores = standardised_scores(forecasts)
+    complete = scores.groupby("date")["city"].transform("nunique") == scores["city"].nunique()
+    scores = scores[complete]
+    dates, diff = mean_by_group(
+        scores["date"].to_numpy(), (scores["emos"] - scores["raw_nwp"]).to_numpy()
+    )
+    return list(dates), diff
+
+
+def long_lag_interval(diff: NDArray[np.float64], lags: int = ROBUSTNESS_LAGS) -> dict[str, Any]:
+    """The test's interval with many more lags. Added after the result was seen."""
+    dm = diebold_mariano(diff, np.zeros(diff.size), lags=lags, hln=True)
+    low, high, _ = hac_interval(dm.mean_diff, dm.long_run_variance, dm.n)
+    return {"newey_west_lags": lags, "hac_ci_95_mean_diff": [low, high]}
+
+
 def compare(sample_dir: Path, n_boot: int = N_BOOT) -> dict[str, Any]:
     """The honest study, the look-ahead run on the same city-days, and the false skill."""
-    honest = _forecasts(load_airport_store, sample_dir)
+    honest = honest_forecasts(sample_dir)
     leaky = _forecasts(load_leaky_same_day_store, sample_dir)
     shared = honest[["city", "date"]].merge(leaky[["city", "date"]], on=["city", "date"])
     study = pooled_skill(honest.merge(shared, on=["city", "date"]), n_boot=n_boot)
@@ -74,7 +107,9 @@ def compare(sample_dir: Path, n_boot: int = N_BOOT) -> dict[str, Any]:
         "quality_flagged_observations": "none: the airport file carries no flag",
     }
     crps = study["pooled_standardised_crps"]
+    _, diff = differences_by_date(honest.merge(shared, on=["city", "date"]))
     return {
+        "added_after_the_fact": long_lag_interval(diff),
         "last_scored_date_allowed": str(LAST_SCORED_DATE),
         "inputs": {
             "honest": list(INPUT_FILES),

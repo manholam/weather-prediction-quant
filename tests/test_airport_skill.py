@@ -6,6 +6,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from airport_sample import DAY_AHEAD, SAME_DAY, write_airport_sample
@@ -73,3 +74,10 @@ def test_both_runs_score_the_same_days_and_the_leak_looks_skilful(result: dict) 
     assert result["false_skill_from_look_ahead"]["climatology"] == pytest.approx(0.0)
     assert "dm_test" in honest and "dm_test" not in leaky
     assert result["inputs"]["look_ahead"][1] == SAME_DAY
+
+
+def test_the_long_lag_interval_is_wider_for_persistent_differences() -> None:
+    diff = np.repeat(np.tile([-1.0, 0.5], 10), 20)  # runs of twenty days
+    short, long = (ask.long_lag_interval(diff, lags)["hac_ci_95_mean_diff"] for lags in (1, 30))
+    assert long[1] - long[0] > short[1] - short[0]
+    assert ask.long_lag_interval(diff)["newey_west_lags"] == 30

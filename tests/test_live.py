@@ -7,19 +7,12 @@ from datetime import date
 
 import pytest
 
-from weather_pm_quant.ingest.noaa import STATIONS, fetch_dly, parse_dly
 from weather_pm_quant.ingest.openmeteo import City, build_forecasts, fetch_hourly
 
 pytestmark = [
     pytest.mark.live,
     pytest.mark.skipif(os.environ.get("WPMQ_LIVE") != "1", reason="set WPMQ_LIVE=1 to run"),
 ]
-
-
-def test_live_ghcnd_station_parses() -> None:
-    df = parse_dly(fetch_dly(STATIONS[0].station_id))
-    assert len(df) > 10_000
-    assert df["tmax_c"].between(-50, 55).all()
 
 
 def test_live_open_meteo_week_is_complete() -> None:

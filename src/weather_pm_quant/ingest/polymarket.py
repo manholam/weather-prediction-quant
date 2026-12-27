@@ -20,7 +20,7 @@ only once every book has been read).
 Data-quality checks (raise ``ValueError``): crossed book, price outside [0, 1], a bucket grid
 that does not tile the line (gaps or overlaps), duplicate or missing YES tokens.
 
-Only the parser is exercised by the tests, on synthetic fixtures (``fixtures.py``). Live
+Only the parser and the fetchers are exercised by the tests, on small hand-made inputs. Live
 fetching runs only through ``make fetch`` and writes under ``data/raw/``.
 """
 

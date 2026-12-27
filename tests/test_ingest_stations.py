@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-from weather_pm_quant.ingest.noaa import observation_known_at
 from weather_pm_quant.ingest.sample import sha256_file
 from weather_pm_quant.ingest.stations import AIRPORTS, TMAX_FILE, load_station_tmax
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample"
+
+
+def observation_known_at(local_date: date) -> datetime:
+    """The assumption: a day's maximum is known at 12:00 UTC on the day after."""
+    return datetime.combine(local_date + timedelta(days=1), time(12), UTC)
 
 
 def _frame() -> pd.DataFrame:

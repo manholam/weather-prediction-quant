@@ -1,0 +1,17 @@
+{
+  "devig": {
+    "n_events": 157,
+    "n_buckets": 1727,
+    "mean_overround": 0.02704140127388524,
+    "mean_abs_diff": 0.0014616381464114534,
+    "max_abs_diff": 0.020415926916699578
+  },
+  "gfs_delay": {
+    "n_cycles": 4448,
+    "median_hours": 3.703888888888889,
+    "p95_hours": 3.9555555555555557,
+    "max_hours": 7.469444444444444,
+    "assumed_hours": 6.0,
+    "n_over_assumed": 3
+  }
+}

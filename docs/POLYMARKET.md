@@ -1,9 +1,9 @@
 # Polymarket daily-temperature markets
 
 What the repository assumes about the venue's contracts, and the checks it applies to the public
-API responses. No Polymarket data is committed: the parser is tested on synthetic fixtures in
-`data/sample/polymarket_fixtures/`, and `make fetch` writes live snapshots to the gitignored
-`data/raw/`.
+API responses. The committed slice of order books is described in [`sources.md`](sources.md) and
+checked by `weather_pm_quant.ingest.market_slice`. The parser below serves `make fetch`, which
+writes live snapshots to the gitignored `data/raw/`; its tests use small hand-made inputs.
 
 ## Grid and tick structure
 
@@ -14,7 +14,8 @@ bucket grid is the same generic shape everywhere:
 - ordered by `groupItemThreshold`, a lower open tail ("`x` or below"), `n` finite buckets of equal
   width, and an upper open tail ("`y` or higher"), so the buckets tile the temperature line;
 - labels name whole degrees: a US market states two-degree ranges in degrees F (`60-61` is the
-  half-open interval `[60, 62)` after the conversion the parser applies), a London market states
+  half-open interval `[60, 62)` after the conversion the parser applies; the market study instead counts the whole
+  degrees 60 and 61 as 59.5 to 61.5), a London market states
   single degrees C (`12` is `[12, 13)`);
 - each market has a YES and a NO outcome token; the YES price is the market's probability of the
   bucket, in `[0, 1]`, and a winning contract pays 1.
@@ -37,8 +38,7 @@ Gamma `GET /events?slug=<slug>` (slug pattern `highest-temperature-in-<city>-on-
 `min_order_size`.
 
 A contract settles on an official station observation for the local date, as defined in each
-market's rules. The repository's truth series is the GHCN-D daily maximum at a nearby station,
-which is a related but different quantity (see the limitations in `reports/REPORT.md`).
+market's rules. The market study scores every forecast against the bucket the venue settled.
 
 ## Data-quality checks
 
@@ -57,5 +57,5 @@ dates a snapshot at its latest book timestamp.
 
 ## Overround
 
-The overround of a snapshot is the sum of the bucket mid prices minus one. In one snapshot taken
-with `make fetch`, the median overround was about 2%.
+The overround of a snapshot is the sum of the bucket mid prices minus one. Its mean over the market study's test
+events is reported in `reports/REPORT.md`.

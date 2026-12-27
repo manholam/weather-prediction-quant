@@ -29,7 +29,6 @@ SLICE_DIR = "polymarket"
 N_BUCKETS = 11
 MAX_LEVELS = 10
 MAX_HOURS = 24
-EXCLUSION_REASON = "no complete book in the hour before the decision"
 
 # The hour (UTC, on the target date) at which the day-ahead public forecast is assumed known.
 DECISION_HOUR_UTC = {"London": 0, "New York": 6, "Chicago": 6}

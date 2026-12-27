@@ -1,1 +1,1 @@
-"""Report assembly: golden metrics, interactive-page grids, figures, the REPORT and the demo run."""
+"""Report assembly: the demo run, golden check, figures, the REPORT, README results and page."""

@@ -100,13 +100,13 @@ class TestBuildForecasts:
     @pytest.mark.parametrize(
         "day", [date(2024, 1, 15), date(2024, 3, 10), date(2024, 7, 1), date(2024, 11, 3)]
     )
-    def test_known_at_assumption_precedes_target_daytime(self, city: City, day: date) -> None:
+    def test_known_at_is_the_stated_hour_of_the_target_day(self, city: City, day: date) -> None:
         h = _hourly(city, day, day)
         row = build_forecasts(city, h, day, day).forecasts.iloc[0]
         cycle, known = row["cycle_time_utc"], row["known_at_utc"]
         assert known - cycle == PUBLICATION_LAG
-        noon = datetime(day.year, day.month, day.day, 12, tzinfo=UTC)
-        assert known.to_pydatetime() < noon
+        hour = 0 if city == LON else 6
+        assert known.to_pydatetime() == datetime(day.year, day.month, day.day, hour, tzinfo=UTC)
         # Every contributing run was issued at or before the stated cycle.
         hours = utc_hours_of_local_day(day, city.tz)
         assert all(cycle_for_day(x) <= cycle.to_pydatetime() for x in hours)

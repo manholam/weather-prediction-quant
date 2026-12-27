@@ -36,20 +36,20 @@ degrees Celsius. No market data are read.
    data for this repo, so these 21 tests are not a first look.
 
 Whatever comes out is reported.
+
+``python -m weather_pm_quant.studies.resampling``
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 from collections.abc import Callable, Sequence
 from datetime import date
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike, NDArray
@@ -66,6 +66,7 @@ from weather_pm_quant.forecast.skill import newey_west_lags
 from weather_pm_quant.ingest.airports import DAY_AHEAD_FILE
 from weather_pm_quant.ingest.stations import TMAX_FILE, load_station_tmax
 from weather_pm_quant.jsonsafe import clean_json
+from weather_pm_quant.studies import airport_skill
 
 HOLDOUT_START = date(2026, 8, 24)  # local dates from here on are never used
 OFFSETS = (-2, -1, 0, 1, 2)  # degrees Celsius around the forecast
@@ -74,6 +75,7 @@ N_SIM, N_PERM = 400, 99
 LENGTHS = (60, 120, 250, 500)
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 SEED = 20261227
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 Floats = NDArray[np.float64]
 Ints = NDArray[np.int64]
@@ -287,48 +289,27 @@ def run(
     return out
 
 
-def plot(res: dict[str, Any], path: Path) -> None:
-    """False-positive rates, the weekday p-values and, if present, the power by length."""
-    power = res["power"]
-    n_panels = 2 if power is None else 3
-    fig, axes = plt.subplots(1, n_panels, figsize=(5 * n_panels, 4))
+def skill_differences(sample_dir: Path) -> tuple[list[date], Floats]:
+    """The airport skill study's per-date EMOS minus raw GFS differences."""
+    return airport_skill.differences_by_date(airport_skill.honest_forecasts(sample_dir))
 
-    ax = axes[0]
-    bars = (
-        ("placebo", "entry_shuffle", "dates assigned\nrow shuffle"),
-        ("placebo", "date_shuffle", "dates assigned\ndate shuffle"),
-        ("weeks", "date_shuffle", "weeks assigned\ndate shuffle"),
-        ("weeks", "week_shuffle", "weeks assigned\nweek shuffle"),
-    )
-    for i, (part, name, _) in enumerate(bars):
-        rate, (low, high) = res[part][name]["rate"], res[part][name]["ci"]
-        ax.bar(i, rate, color="C3", yerr=[[rate - low], [high - rate]], capsize=4)
-    ax.set_xticks(range(len(bars)), [label for *_, label in bars], fontsize=7)
-    ax.axhline(ALPHA, color="black", linestyle="--", linewidth=1)
-    ax.set_title(f"false-positive rate, {res['placebo']['n_sim']} assignments", fontsize=10)
 
-    ax = axes[1]
-    tests = res["weekday"]["tests"]
-    p = np.sort([t["p_value"] for t in tests])
-    rank = np.arange(1, p.size + 1)
-    ax.plot(rank, p, "o", color="C0", label="p-values, sorted")
-    ax.plot(rank, ALPHA * rank / p.size, color="C1", label="BH line")
-    ax.plot(rank, ALPHA / (p.size - rank + 1), color="C2", label="Holm line")
-    ax.set_yscale("log")
-    ax.set_xlabel("rank")
-    ax.set_title(f"{p.size} weekday tests of the forecast error", fontsize=10)
-    ax.legend(fontsize=8)
+def write(sample_dir: Path, out_path: Path, n_sim: int = N_SIM, n_perm: int = N_PERM) -> None:
+    """Run every part, the power on the airport skill study's differences, and write JSON."""
+    dates, diff = skill_differences(sample_dir)
+    result = run(sample_dir, diff, dates, n_sim=n_sim, n_perm=n_perm)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(result, indent=2) + "\n")
 
-    if power is not None:
-        ax = axes[2]
-        ax.plot(power["lengths"], power["share_rejecting"], "o-", color="C0")
-        ax.set_ylim(0.0, 1.05)
-        ax.set_xlabel("dates in a block")
-        ax.set_title("share of blocks in which DM rejects", fontsize=10)
 
-    for ax in axes:
-        ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+def main(argv: Sequence[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="Resampling and multiple testing on real data.")
+    ap.add_argument("--sample-dir", type=Path, default=REPO_ROOT / "data" / "sample")
+    ap.add_argument("--out", type=Path, default=REPO_ROOT / "reports" / "resampling.json")
+    args = ap.parse_args(argv)
+    write(args.sample_dir, args.out)
+    print(f"wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()

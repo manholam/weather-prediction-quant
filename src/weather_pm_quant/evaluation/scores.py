@@ -16,36 +16,6 @@ _INV_SQRT_2PI = float(1.0 / np.sqrt(2.0 * np.pi))
 Floats = NDArray[np.float64]
 
 
-def _binary(p: ArrayLike, y: ArrayLike) -> tuple[Floats, Floats]:
-    pa = np.asarray(p, dtype=np.float64)
-    ya = np.asarray(y, dtype=np.float64)
-    if np.any(np.isnan(pa)) or np.any((pa < 0.0) | (pa > 1.0)):
-        raise ValueError("probabilities must lie in [0, 1]")
-    if not np.all((ya == 0.0) | (ya == 1.0)):
-        raise ValueError("binary outcomes must be 0 or 1")
-    pb, yb = np.broadcast_arrays(pa, ya)
-    return np.asarray(pb), np.asarray(yb)
-
-
-def brier_score(p: ArrayLike, y: ArrayLike) -> Floats:
-    """Brier score ``(p - y)^2`` of event probability ``p`` against outcome ``y`` in {0, 1}."""
-    pa, ya = _binary(p, y)
-    return (pa - ya) ** 2
-
-
-def log_score(p: ArrayLike, y: ArrayLike, eps: float = 1e-12) -> Floats:
-    """Binary logarithmic score: ``-ln(p)`` if ``y == 1`` else ``-ln(1 - p)``.
-
-    This is the negative log-likelihood. ``p`` is clipped to ``[eps, 1 - eps]`` so a confident
-    miss costs ``-ln(eps)`` instead of infinity.
-    """
-    if not 0.0 < eps < 0.5:
-        raise ValueError("eps must lie in (0, 0.5)")
-    pa, ya = _binary(p, y)
-    pc = np.clip(pa, eps, 1.0 - eps)
-    return -np.where(ya == 1.0, np.log(pc), np.log1p(-pc))
-
-
 def log_score_categorical(probs: ArrayLike, outcome: ArrayLike, eps: float = 1e-12) -> Floats:
     """Logarithmic score ``-ln p[outcome]`` of a categorical forecast.
 

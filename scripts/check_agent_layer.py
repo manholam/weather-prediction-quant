@@ -23,8 +23,6 @@ SKILLS = (
 REVIEWER = ".claude/agents/result-reviewer.md"
 CLAUDE_FILES = (*SKILLS, REVIEWER)
 AGENT_FILES = ("CLAUDE.md", "docs/AGENT_WORKFLOW.md", *CLAUDE_FILES)
-# Named in the agent files as the place where a later file will live.
-PLANNED_PATHS = frozenset({"docs/ANALYSIS_PLAN.md"})
 READ_ONLY_TOOLS = {"Read", "Grep", "Glob"}
 MAX_DESCRIPTION = 250
 
@@ -121,8 +119,6 @@ def reference_problems(path: str, files: Mapping[str, str], tracked: Set[str]) -
     for reference in sorted(mentioned_references(files[path], top_level)):
         name, *parts = reference.split("::")
         name = name.removeprefix("../")
-        if name in PLANNED_PATHS:
-            continue
         if name not in tracked and name not in folders:
             found.append(f"{path}: {name} is not a tracked file or folder")
         elif parts and not test_id_exists(parts, files.get(name, "")):

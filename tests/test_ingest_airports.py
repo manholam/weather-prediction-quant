@@ -12,7 +12,7 @@ import pytest
 import requests
 
 from weather_pm_quant.ingest import airports, gfs_times, http, sample
-from weather_pm_quant.ingest.openmeteo import SAME_DAY_VARIABLE, VARIABLE
+from weather_pm_quant.ingest.openmeteo import SAME_DAY_VARIABLE
 from weather_pm_quant.ingest.stations import TMAX_FILE, load_station_tmax
 from weather_pm_quant.studies.airport_skill import LAST_SCORED_DATE
 
@@ -129,20 +129,6 @@ class TestBuild:
         monkeypatch.setattr(airports, "update_manifest", lambda d, e: written.append(len(e)))
         airports.main()
         assert written == [1, 1]
-
-    def test_sample_rebuild_keeps_foreign_entries(self, tmp_path: Path) -> None:
-        out = tmp_path / "sample"
-        out.mkdir()
-        other = {"path": "other.parquet", "rows": 1}
-        (out / "MANIFEST.json").write_text(json.dumps({"files": [other]}))
-
-        def get(url: str, params: Any) -> Any:
-            if url.endswith(".dly"):
-                return Resp("")
-            return Resp(payload={"hourly": {"time": [], VARIABLE: []}})
-
-        manifest = sample.build_sample(out, tmp_path / "raw", get=get, pause_s=0)
-        assert manifest["files"][-1] == other
 
 
 class TestGenericGet:

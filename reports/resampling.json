@@ -1,0 +1,294 @@
+{
+  "sample": {
+    "holdout_start": "2026-08-24",
+    "first_date": "2023-10-01",
+    "last_date": "2026-08-23",
+    "n_city_days": 3108
+  },
+  "placebo": {
+    "n_sim": 400,
+    "n_perm": 99,
+    "n_dates": 1037,
+    "n_rows": 15540,
+    "entry_shuffle": {
+      "rate": 0.1525,
+      "ci": [
+        0.120587,
+        0.191025
+      ]
+    },
+    "date_shuffle": {
+      "rate": 0.04,
+      "ci": [
+        0.024769,
+        0.063983
+      ]
+    }
+  },
+  "weeks": {
+    "n_sim": 400,
+    "n_perm": 99,
+    "n_weeks": 150,
+    "date_shuffle": {
+      "rate": 0.325,
+      "ci": [
+        0.280952,
+        0.372377
+      ]
+    },
+    "week_shuffle": {
+      "rate": 0.0625,
+      "ci": [
+        0.042689,
+        0.090635
+      ]
+    }
+  },
+  "power": {
+    "n_dates": 692,
+    "full_mean_diff": -0.023386,
+    "lengths": [
+      60,
+      120,
+      250,
+      500
+    ],
+    "share_rejecting": [
+      0.590837,
+      0.846422,
+      0.934537,
+      1.0
+    ],
+    "n_blocks": [
+      633,
+      573,
+      443,
+      193
+    ],
+    "n_non_overlapping": [
+      11,
+      5,
+      2,
+      1
+    ]
+  },
+  "weekday": {
+    "alpha": 0.05,
+    "n_tests": 21,
+    "n_raw": 1,
+    "n_bh": 0,
+    "n_holm": 0,
+    "tests": [
+      {
+        "city": "Chicago",
+        "weekday": "Monday",
+        "n_dates": 1036,
+        "diff_c": 0.015991,
+        "p_value": 0.900891,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "Chicago",
+        "weekday": "Tuesday",
+        "n_dates": 1036,
+        "diff_c": 0.075113,
+        "p_value": 0.580583,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "Chicago",
+        "weekday": "Wednesday",
+        "n_dates": 1036,
+        "diff_c": 0.073536,
+        "p_value": 0.624677,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "Chicago",
+        "weekday": "Thursday",
+        "n_dates": 1036,
+        "diff_c": 0.051464,
+        "p_value": 0.694634,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "Chicago",
+        "weekday": "Friday",
+        "n_dates": 1036,
+        "diff_c": -0.179538,
+        "p_value": 0.187896,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "Chicago",
+        "weekday": "Saturday",
+        "n_dates": 1036,
+        "diff_c": -0.033671,
+        "p_value": 0.813715,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "Chicago",
+        "weekday": "Sunday",
+        "n_dates": 1036,
+        "diff_c": -0.003885,
+        "p_value": 0.974782,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Monday",
+        "n_dates": 1037,
+        "diff_c": -0.219222,
+        "p_value": 0.043046,
+        "rejected_raw": true,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Tuesday",
+        "n_dates": 1037,
+        "diff_c": 0.1055,
+        "p_value": 0.286955,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Wednesday",
+        "n_dates": 1037,
+        "diff_c": -0.058437,
+        "p_value": 0.599942,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Thursday",
+        "n_dates": 1037,
+        "diff_c": -0.011148,
+        "p_value": 0.909356,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Friday",
+        "n_dates": 1037,
+        "diff_c": 0.153578,
+        "p_value": 0.12102,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Saturday",
+        "n_dates": 1037,
+        "diff_c": -0.002478,
+        "p_value": 0.982346,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "London",
+        "weekday": "Sunday",
+        "n_dates": 1037,
+        "diff_c": 0.032026,
+        "p_value": 0.738397,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Monday",
+        "n_dates": 1035,
+        "diff_c": -0.030533,
+        "p_value": 0.793819,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Tuesday",
+        "n_dates": 1035,
+        "diff_c": 0.02308,
+        "p_value": 0.846482,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Wednesday",
+        "n_dates": 1035,
+        "diff_c": 0.083788,
+        "p_value": 0.522872,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Thursday",
+        "n_dates": 1035,
+        "diff_c": -0.037628,
+        "p_value": 0.768329,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Friday",
+        "n_dates": 1035,
+        "diff_c": -0.059974,
+        "p_value": 0.571387,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Saturday",
+        "n_dates": 1035,
+        "diff_c": 0.210722,
+        "p_value": 0.086702,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      },
+      {
+        "city": "New York",
+        "weekday": "Sunday",
+        "n_dates": 1035,
+        "diff_c": -0.189792,
+        "p_value": 0.1613,
+        "rejected_raw": false,
+        "rejected_bh": false,
+        "rejected_holm": false
+      }
+    ]
+  }
+}

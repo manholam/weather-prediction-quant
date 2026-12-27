@@ -1,19 +1,13 @@
-"""Wilson interval, Benjamini-Hochberg, the max-statistic hurdle and the screening demo."""
+"""Wilson interval, Benjamini-Hochberg and Holm."""
 
 from __future__ import annotations
-
-from typing import Any
 
 import numpy as np
 import pytest
 
-from weather_pm_quant.companion import multiplicity as demo
-from weather_pm_quant.companion.registry import DEMOS, CompanionSettings
 from weather_pm_quant.evaluation import (
     benjamini_hochberg,
-    empirical_max_null,
-    max_stat_fwer,
-    max_stat_hurdle,
+    holm_bonferroni,
     wilson_interval,
 )
 
@@ -52,36 +46,13 @@ def test_bh_no_rejection() -> None:
     assert not benjamini_hochberg(np.full(20, 0.9)).any()
 
 
-def test_hurdle_m1() -> None:
-    assert max_stat_hurdle(1) == 0.0
+def test_holm_textbook() -> None:
+    # thresholds 0.05/4, 0.05/3, 0.05/2: the third smallest fails, so it and the rest stay
+    mask = holm_bonferroni([0.03, 0.01, 0.04, 0.005], alpha=0.05)
+    assert mask.tolist() == [False, True, False, True]
 
 
-def test_hurdle_value() -> None:
-    assert max_stat_hurdle(500) == np.sqrt(2 * np.log(500))
-
-
-def test_max_stat_fwer_matches_monte_carlo() -> None:
-    f = max_stat_fwer(500)
-    rate = np.mean(empirical_max_null(500, 4000, 0) > max_stat_hurdle(500))
-    assert abs(rate - f) < 3 * np.sqrt(f * (1 - f) / 4000)
-
-
-def test_one_sided_fwer_is_smaller() -> None:
-    assert max_stat_fwer(500, two_sided=False) < max_stat_fwer(500)
-
-
-@pytest.fixture(scope="module")
-def funnel() -> dict[str, Any]:
-    return demo.run(CompanionSettings(mult_reps=50))
-
-
-def test_funnel_kills_false_and_keeps_true(funnel: dict[str, Any]) -> None:
-    null = funnel["null_pass_mean"]
-    assert null[1] < null[0] / 5  # BH cuts the null passes at least fivefold
-    assert funnel["null_pass_final_mean"] < 0.5
-    assert abs(funnel["null_pass_raw_mean"] - 490 * 0.05) <= 5
-    assert funnel["planted_kept_final_mean"] >= 5
-
-
-def test_demo_is_registered() -> None:
-    assert [d.figure for d in DEMOS if d.key == "multiplicity"] == ["multiplicity.png"]
+@pytest.mark.parametrize("fn", [benjamini_hochberg, holm_bonferroni])
+def test_rejects_values_outside_the_unit_interval(fn) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(ValueError):
+        fn([0.5, 1.5])

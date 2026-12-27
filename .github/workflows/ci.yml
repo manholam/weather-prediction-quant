@@ -23,6 +23,7 @@ jobs:
       - run: uv run pytest --cov
       - run: make demo
       - run: make site
+      - run: test -f build/site/index.html
 
   agent-layer:
     runs-on: ubuntu-latest

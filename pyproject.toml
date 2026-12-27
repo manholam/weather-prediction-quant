@@ -1,7 +1,7 @@
 [project]
 name = "weather-pm-quant"
 version = "0.1.0"
-description = "Quant-research methodology on daily-maximum-temperature prediction markets."
+description = "Weather forecasts against daily-maximum-temperature prediction markets, on public data."
 readme = "README.md"
 authors = [{ name = "Manho Lam" }]
 license = "MIT"

@@ -2,7 +2,7 @@
 
 ``data/sample/metar_tmax.parquet`` holds the daily maximum temperature from the public METAR
 reports at each airport (IEM archive). It was prepared outside this repository and is committed
-as values only.
+as values only. This repository does not rebuild it.
 """
 
 from __future__ import annotations

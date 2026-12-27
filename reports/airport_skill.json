@@ -1,4 +1,11 @@
 {
+  "added_after_the_fact": {
+    "newey_west_lags": 30,
+    "hac_ci_95_mean_diff": [
+      -0.03543205974306207,
+      -0.011339096222848158
+    ]
+  },
   "last_scored_date_allowed": "2026-08-23",
   "inputs": {
     "honest": [

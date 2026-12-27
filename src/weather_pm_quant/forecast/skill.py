@@ -19,13 +19,8 @@ day and window, averaged over cities per date, and compared with one Diebold-Mar
 
 from __future__ import annotations
 
-import argparse
-import json
 import math
-import tempfile
-from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -41,7 +36,6 @@ from weather_pm_quant.evaluation import (
 )
 from weather_pm_quant.forecast.climatology import climatology
 from weather_pm_quant.forecast.emos import fit_emos
-from weather_pm_quant.ingest.sample import load_sample
 from weather_pm_quant.store import Store
 
 WINDOW_DAYS = 365
@@ -301,33 +295,3 @@ def pooled_skill(frame: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED) ->
             "information": "as-of read when the target forecast became known; truth read after",
         },
     }
-
-
-def run(sample_dir: Path, out_path: Path, n_boot: int = N_BOOT) -> dict[str, Any]:
-    """Compute the pooled skill from the committed sample and write it as JSON.
-
-    The sample is loaded into a temporary as-of store, which the study reads.
-    """
-    with tempfile.TemporaryDirectory() as tmp:
-        store = Store(tmp)
-        load_sample(store, sample_dir)
-        result = pooled_skill(rolling_forecasts(store), n_boot=n_boot)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(result, indent=2) + "\n")
-    return result
-
-
-def main(argv: Sequence[str] | None = None) -> None:
-    root = Path(__file__).resolve().parents[3]
-    ap = argparse.ArgumentParser(description="Pooled out-of-sample forecast skill.")
-    ap.add_argument("--sample-dir", type=Path, default=root / "data" / "sample")
-    ap.add_argument("--out", type=Path, default=root / "reports" / "forecast_skill.json")
-    args = ap.parse_args(argv)
-    res = run(args.sample_dir, args.out)
-    print(json.dumps(res["pooled_standardised_crps"], indent=2))
-    print(json.dumps({k: res["dm_test"][k] for k in ("statistic", "p_value")}, indent=2))
-    print(f"wrote {args.out}")
-
-
-if __name__ == "__main__":
-    main()
